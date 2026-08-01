@@ -41,7 +41,7 @@ void	ft_init_ray(t_ray *ray, t_player *player, int x)
 	ray->step_x = 1;
 	ray->side_dist_x = (ray->map_x + 1.0 - player->pos_x) * ray->delta_dist_x;
     }
-     if (ray->ray_dir_y < 0)
+    if (ray->ray_dir_y < 0)
     {
 	ray->step_y = -1;
 	ray->side_dist_y = (player->pos_y - ray->map_y) * ray->delta_dist_y;
@@ -50,7 +50,6 @@ void	ft_init_ray(t_ray *ray, t_player *player, int x)
     {
 	ray->step_y = 1;
 	ray->side_dist_y = (ray->map_y + 1.0 - player->pos_y) * ray->delta_dist_y;
-
     }
 }
 

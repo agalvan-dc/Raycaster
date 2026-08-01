@@ -17,6 +17,10 @@
 # include <stdbool.h>
 # include <stdarg.h>
 
+# ifndef BUFFER_SIZE
+#  define BUFFER_SIZE 42
+# endif
+
 typedef struct s_list
 {
 	void			*content;
@@ -78,7 +82,6 @@ long	ft_atol(const char *s);
 float	ft_atof(const char *s); 
 char	*ft_accum(char *c, char *s);
 char	*get_next_line(int fd);
-size_t	ft_count(char *str);
 void	ft_free_all(char **split);
 
 #endif 

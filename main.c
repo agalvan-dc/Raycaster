@@ -20,7 +20,7 @@ int    main(int argc, char **argv)
     }
     close(fd);
 
-    if (!ft_map_config(map))
+    if (!ft_map_config(&map))
         return (write(2, "Error in loading the map... (bad config?)\n", 42), 1);
     srand(time(NULL));
     if (!maze_generator(&map))

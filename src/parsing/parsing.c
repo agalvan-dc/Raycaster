@@ -1,6 +1,6 @@
 #include "../../raycaster.h"
 
-int ft_maze_config(t_maze *m)
+int ft_map_config(t_maze *m)
 {
     float w_half;
     float h_half;

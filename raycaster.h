@@ -10,6 +10,7 @@
 # include <stdbool.h>
 # include <stdlib.h>
 # include <fcntl.h>
+# include <math.h>
 # include "src/libft/libft.h"
 # include "src/maze/maze.h"
 
@@ -57,7 +58,7 @@ typedef struct	s_ray
 int	ft_parse_map(t_maze  *map, int fd);
 int	ft_assign_map_value(t_maze *map, char *str);
 void	ft_init_map_struct(t_maze *map);
-int	ft_map_config(t_maze map);
+int	ft_map_config(t_maze *map);
 
 	    //player.c
 void	ft_init_player(t_player *player, t_maze maze);
