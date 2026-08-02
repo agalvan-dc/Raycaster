@@ -2,6 +2,8 @@
 
 int	ft_init_engine(t_engine *engine)
 {
+    SDL_Surface	*tmp_surface;
+
     if (SDL_Init(SDL_INIT_VIDEO) < 0)
 	return (write(2, "Error initializing SDL...\n", 26), 0);
     engine->pwindow = SDL_CreateWindow("Raycaster - agalvan-",
@@ -14,6 +16,14 @@ int	ft_init_engine(t_engine *engine)
 	    SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
     if (!engine->prenderer)
 	return (SDL_Quit(), write(2, "Error creating renderer\n", 24), 0);
+    SDL_SetRelativeMouseMode(SDL_TRUE);
+    tmp_surface = SDL_LoadBMP("src/engine/stone.bmp");
+    if (!tmp_surface)
+	return (write(2, "Error in .bmp\n", 14),0);
+    engine->psurface = SDL_ConvertSurfaceFormat(tmp_surface, SDL_PIXELFORMAT_RGBA8888, 0);
+    SDL_FreeSurface(tmp_surface);
+    if (!engine->psurface)
+	return (write(2, "Error in converting BMP\n", 24), 0);
     return (1);
 }
 
@@ -53,28 +63,33 @@ void	ft_init_ray(t_ray *ray, t_player *player, int x)
     }
 }
 
-void	ft_perform_dda(t_ray *ray, t_maze *map)
+void ft_perform_dda(t_ray *ray, t_maze *map)
 {
+    if (!ray || !map || !map->grid)
+        return ;
+
     while (ray->hit == 0)
     {
-	if (ray->side_dist_x < ray->side_dist_y)
-	{
-	    ray->side_dist_x += ray->delta_dist_x;
-	    ray->map_x += ray->step_x;
-	    ray->side = 0;
-	}
-	else
-	{
-	    ray->side_dist_y += ray->delta_dist_y;
-	    ray->map_y += ray->step_y;
-	    ray->side = 1;
-	}
-	if (ray->map_x >= 0 && ray->map_x < map->width &&
-		ray->map_y >= 0 && ray->map_y < map->height)
-	{
-	    if (map->grid[ray->map_y][ray->map_x] == WALL)
-		ray->hit = 1;
-	}
+        if (ray->side_dist_x < ray->side_dist_y)
+        {
+            ray->side_dist_x += ray->delta_dist_x;
+            ray->map_x += ray->step_x;
+            ray->side = 0;
+        }
+        else
+        {
+            ray->side_dist_y += ray->delta_dist_y;
+            ray->map_y += ray->step_y;
+            ray->side = 1;
+        }
+        if (ray->map_x < 0 || ray->map_x >= map->width ||
+            ray->map_y < 0 || ray->map_y >= map->height)
+        {
+            ray->hit = 1;
+            break ;
+        }
+        if (map->grid[ray->map_y][ray->map_x] == WALL)
+            ray->hit = 1;
     }
 }
 
@@ -104,6 +119,7 @@ void	ft_render_frame(t_engine *engine)
     SDL_SetRenderDrawColor(engine->prenderer, 0, 0, 0, 255);
     SDL_RenderClear(engine->prenderer);
 
+    ft_render_floor_ceiling(engine);
     x = 0;
     while (x < WIDTH)
     {
@@ -112,12 +128,11 @@ void	ft_render_frame(t_engine *engine)
 	ft_calculate_line(&ray);
 
 	if (ray.side == 1)
-	    SDL_SetRenderDrawColor(engine->prenderer, 0, 150, 0, 255);
+	    SDL_SetRenderDrawColor(engine->prenderer, 180, 180, 180, 255);
 	else
-	    SDL_SetRenderDrawColor(engine->prenderer, 0, 255, 0, 255);
+	    SDL_SetRenderDrawColor(engine->prenderer, 180, 100, 100, 255);
 
 	SDL_RenderDrawLine(engine->prenderer, x, ray.draw_start, x, ray.draw_end);
 	x++;
     }
-    SDL_RenderPresent(engine->prenderer);
 }

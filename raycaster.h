@@ -1,9 +1,9 @@
 #ifndef RAYCASTER_H
 # define RAYCASTER_H
 
-# define FOV 70
-# define WIDTH 800	
-# define HEIGHT 600
+# define MINIMAP_SCALE 8
+# define WIDTH 1600	
+# define HEIGHT 1200
 
 # include <SDL2/SDL.h>
 # include <unistd.h> 
@@ -29,6 +29,7 @@ typedef struct	s_engine
     SDL_Window		*pwindow;
     SDL_Renderer	*prenderer;
     SDL_Texture		*frame_buffer;
+    SDL_Surface		*psurface;
     t_player		player;
     t_maze		*map;
 }	t_engine;
@@ -72,8 +73,9 @@ void	ft_perform_dda(t_ray *ray, t_maze *map);
 
 	    //events
 void	ft_game_loop(t_engine *engine);
-int	ft_handle_events(t_engine *engine);
-void	ft_update_player(t_engine *engine);
+bool	ft_handle_events(t_engine *engine);
+bool	ft_update_player(t_engine *engine);
+void	ft_render_floor_ceiling(t_engine *engine);
 
 void	ft_render_minimap(t_engine *engine);
 

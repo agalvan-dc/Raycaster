@@ -72,6 +72,8 @@ SOURCES =  \
 	ft_atol.c \
 	ft_atof.c \
 	ft_free_all.c \
+	get_next_line.c \
+	get_next_line_utils.c \
 	
 
 

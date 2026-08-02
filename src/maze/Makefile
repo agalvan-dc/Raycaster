@@ -13,6 +13,8 @@ SRCS    = maze.c \
 
 OBJS    = $(SRCS:.c=.o)
 
+.SILENT: 
+
 all: $(NAME)
 
 $(NAME): $(OBJS)
@@ -26,4 +28,4 @@ fclean: clean
 
 re: fclean all
 
-.PHONY: all clean fclean re
+.PHONY: all clean fclean re .SILENT

@@ -1,0 +1,6 @@
+Width 50
+Height 50
+entry_x -25
+entry_y 25
+exit_x	24
+exit_y 25
