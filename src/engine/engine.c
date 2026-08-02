@@ -16,6 +16,7 @@ int	ft_init_engine(t_engine *engine)
 	    SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
     if (!engine->prenderer)
 	return (SDL_Quit(), write(2, "Error creating renderer\n", 24), 0);
+    engine->screen_texture = SDL_CreateTexture(engine->prenderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
     SDL_SetRelativeMouseMode(SDL_TRUE);
     tmp_surface = SDL_LoadBMP("src/engine/stone.bmp");
     if (!tmp_surface)
@@ -114,7 +115,9 @@ void	ft_calculate_line(t_ray *ray)
 void	ft_render_frame(t_engine *engine)
 {
     int		x;
+    int		y;
     t_ray	ray;
+    Uint32	wall_color;
     
     SDL_SetRenderDrawColor(engine->prenderer, 0, 0, 0, 255);
     SDL_RenderClear(engine->prenderer);
@@ -128,11 +131,18 @@ void	ft_render_frame(t_engine *engine)
 	ft_calculate_line(&ray);
 
 	if (ray.side == 1)
-	    SDL_SetRenderDrawColor(engine->prenderer, 180, 180, 180, 255);
+	    wall_color = 0x555555FF;
 	else
-	    SDL_SetRenderDrawColor(engine->prenderer, 180, 100, 100, 255);
-
-	SDL_RenderDrawLine(engine->prenderer, x, ray.draw_start, x, ray.draw_end);
+	    wall_color = 0x3A3A3AFF;
+	y = ray.draw_start;
+	while (y <= ray.draw_end)
+	{
+	    if (y >= 0 && y < HEIGHT)
+		engine->pixel_buffer[y * WIDTH + x] = wall_color;
+	    y++;
+	}
 	x++;
     }
+    SDL_UpdateTexture(engine->screen_texture, NULL, engine->pixel_buffer, WIDTH * sizeof(Uint32));
+    SDL_RenderCopy(engine->prenderer, engine->screen_texture, NULL, NULL);
 }

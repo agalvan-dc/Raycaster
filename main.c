@@ -33,6 +33,7 @@ int    main(int argc, char **argv)
 	return (write(2, "Error in the maze generation...\n", 32), 1);
     ft_init_player(&player, map);
     engine.map = &map;
+    ft_validate_exit(engine.map);
     engine.player = player;
     ft_game_loop(&engine);
     free_grid(map.grid, map.height);

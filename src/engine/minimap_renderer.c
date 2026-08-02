@@ -33,6 +33,11 @@ void    ft_render_minimap(t_engine *engine)
     int         radius;
     int         line_length;
 
+    if (!engine || !engine->map || !engine->map->grid)
+        return ;
+
+    tile.w = MINIMAP_SCALE;
+    tile.h = MINIMAP_SCALE;
     y = 0;
     while (y < engine->map->height)
     {
@@ -41,8 +46,6 @@ void    ft_render_minimap(t_engine *engine)
         {
             if (engine->map->grid[y][x] == WALL)
             {
-                tile.w = MINIMAP_SCALE;
-                tile.h = MINIMAP_SCALE;
                 tile.x = x * MINIMAP_SCALE;
                 tile.y = y * MINIMAP_SCALE;
                 SDL_SetRenderDrawColor(engine->prenderer, 200, 200, 200, 255);
@@ -75,23 +78,25 @@ void    ft_render_minimap(t_engine *engine)
     SDL_RenderDrawLine(engine->prenderer, 
                        center_x, 
                        center_y, 
-                       center_x + (engine->player.dir_x * line_length), 
-                       center_y + (engine->player.dir_y * line_length));
+                       center_x + (int)(engine->player.dir_x * line_length), 
+                       center_y + (int)(engine->player.dir_y * line_length));
 }
 
 void ft_render_floor_ceiling(t_engine *engine)
 {
     int     y;
     int     x;
-    Uint32  *pixels;
+    Uint32  *tex_pixels;
 
     if (!engine || !engine->prenderer || !engine->psurface || !engine->psurface->pixels)
         return ;
-    pixels = (Uint32 *)engine->psurface->pixels;
-    y = HEIGHT / 2;
+
+    tex_pixels = (Uint32 *)engine->psurface->pixels;
+
+    y = (HEIGHT / 2) + 1;
     while (y < HEIGHT)
     {
-        int p = y - HEIGHT / 2;
+        int p = y - (HEIGHT / 2);
 
         float ray_dir_x0 = engine->player.dir_x - engine->player.x_plane;
         float ray_dir_y0 = engine->player.dir_y - engine->player.y_plane;
@@ -110,35 +115,23 @@ void ft_render_floor_ceiling(t_engine *engine)
         x = 0;
         while (x < WIDTH)
         {
-            int cell_x = (int)floor_x - floorf(floor_x);
-            int cell_y = (int)floor_y - floorf(floor_y);
+            float fx = floor_x - floorf(floor_x);
+            float fy = floor_y - floorf(floor_y);
 
-            int tex_x = (int)(engine->psurface->w * cell_x);
-            int tex_y = (int)(engine->psurface->h * cell_y);
+            int tex_x = (int)(engine->psurface->w * fx);
+            int tex_y = (int)(engine->psurface->h * fy);
 
-	    if (tex_x < 0)
-		tex_x = 0;
-            if (tex_x >= engine->psurface->w)
-		tex_x = engine->psurface->w - 1;
-            if (tex_y < 0)
-		tex_y = 0;
-            if (tex_y >= engine->psurface->h)
-		tex_y = engine->psurface->h - 1;
+            if (tex_x < 0) tex_x = 0;
+            if (tex_x >= engine->psurface->w) tex_x = engine->psurface->w - 1;
+            if (tex_y < 0) tex_y = 0;
+            if (tex_y >= engine->psurface->h) tex_y = engine->psurface->h - 1;
 
             floor_x += floor_step_x;
             floor_y += floor_step_y;
 
-            Uint32 color = pixels[(tex_y * engine->psurface->w) + tex_x];
-
-            Uint8 r = (color >> 24) & 0xFF;
-            Uint8 g = (color >> 26) & 0xFF;
-            Uint8 b = (color >> 8) &  0xFF;
-
-            SDL_SetRenderDrawColor(engine->prenderer, r, g, b, 255);
-            SDL_RenderDrawPoint(engine->prenderer, x, y);
-
-            SDL_SetRenderDrawColor(engine->prenderer, 35, 35, 35, 255);
-            SDL_RenderDrawPoint(engine->prenderer, x, HEIGHT - y - 1);
+            Uint32 color = tex_pixels[(tex_y * engine->psurface->w) + tex_x];
+            engine->pixel_buffer[y * WIDTH + x] = color;
+            engine->pixel_buffer[(HEIGHT - y - 1) * WIDTH + x] = 0x232323FF;
 
             x++;
         }

@@ -1,53 +1,67 @@
 #include "../../raycaster.h"
     //move esta en update_player porque es estado,
     //sin embargo rotate esta en handle_events porque es evento
-bool	ft_update_player(t_engine *engine)
+
+bool ft_update_player(t_engine *engine)
 {
-    const Uint8	*key_state;
-    double	move_speed;
+    const Uint8 *key_state;
+    double      move_speed;
+    double      new_x;
+    double      new_y;
 
     key_state = SDL_GetKeyboardState(NULL);
     move_speed = 0.05;
 
-    if (key_state[SDL_SCANCODE_W])
+    if (key_state[SDL_SCANCODE_W] || key_state[SDL_SCANCODE_UP])
     {
-	if (engine->map->grid[(int)engine->player.pos_y][(int)(engine->player.pos_x + engine->player.dir_x * move_speed)] != WALL)
-	    engine->player.pos_x += engine->player.dir_x * move_speed;
-	if (engine->map->grid[(int)(engine->player.pos_y + engine->player.dir_y * move_speed)][(int)engine->player.pos_x] != WALL)
-	    engine->player.pos_y += engine->player.dir_y * move_speed;
-    }
-    if (key_state[SDL_SCANCODE_S])
-    {
-	if (engine->map->grid[(int)engine->player.pos_y][(int)(engine->player.pos_x - engine->player.dir_x * move_speed)] != WALL)
-	    engine->player.pos_x -= engine->player.dir_x * move_speed;
+        new_x = engine->player.pos_x + engine->player.dir_x * move_speed;
+        new_y = engine->player.pos_y + engine->player.dir_y * move_speed;
 
-	if (engine->map->grid[(int)(engine->player.pos_y - engine->player.dir_y * move_speed)][(int)engine->player.pos_x] != WALL)
-	    engine->player.pos_y -= engine->player.dir_y * move_speed;
+        if (engine->map->grid[(int)engine->player.pos_y][(int)new_x] != WALL)
+            engine->player.pos_x = new_x;
+        if (engine->map->grid[(int)new_y][(int)engine->player.pos_x] != WALL)
+            engine->player.pos_y = new_y;
     }
-    if (key_state[SDL_SCANCODE_D])
+    if (key_state[SDL_SCANCODE_S] || key_state[SDL_SCANCODE_DOWN])
     {
-	if (engine->map->grid[(int)engine->player.pos_y][(int)(engine->player.pos_x + engine->player.x_plane * move_speed)] != WALL)
-	    engine->player.pos_x += engine->player.x_plane * move_speed;
+        new_x = engine->player.pos_x - engine->player.dir_x * move_speed;
+        new_y = engine->player.pos_y - engine->player.dir_y * move_speed;
 
-	if (engine->map->grid[(int)(engine->player.pos_y + engine->player.y_plane * move_speed)][(int)engine->player.pos_x] != WALL)
-	    engine->player.pos_y += engine->player.y_plane * move_speed;
+        if (engine->map->grid[(int)engine->player.pos_y][(int)new_x] != WALL)
+            engine->player.pos_x = new_x;
+        if (engine->map->grid[(int)new_y][(int)engine->player.pos_x] != WALL)
+            engine->player.pos_y = new_y;
     }
-    if (key_state[SDL_SCANCODE_A])
+    if (key_state[SDL_SCANCODE_D] || key_state[SDL_SCANCODE_RIGHT])
     {
-	if (engine->map->grid[(int)engine->player.pos_y][(int)(engine->player.pos_x - engine->player.x_plane * move_speed)] != WALL)
-	    engine->player.pos_x -= engine->player.x_plane * move_speed;
+        new_x = engine->player.pos_x - engine->player.dir_y * move_speed;
+        new_y = engine->player.pos_y + engine->player.dir_x * move_speed;
 
-	if (engine->map->grid[(int)(engine->player.pos_y - engine->player.y_plane * move_speed)][(int)engine->player.pos_x] != WALL)
-	    engine->player.pos_y -= engine->player.y_plane * move_speed;
+        if (engine->map->grid[(int)engine->player.pos_y][(int)new_x] != WALL)
+            engine->player.pos_x = new_x;
+        if (engine->map->grid[(int)new_y][(int)engine->player.pos_x] != WALL)
+            engine->player.pos_y = new_y;
     }
+    if (key_state[SDL_SCANCODE_A] || key_state[SDL_SCANCODE_LEFT])
+    {
+        new_x = engine->player.pos_x + engine->player.dir_y * move_speed;
+        new_y = engine->player.pos_y - engine->player.dir_x * move_speed;
+
+        if (engine->map->grid[(int)engine->player.pos_y][(int)new_x] != WALL)
+            engine->player.pos_x = new_x;
+        if (engine->map->grid[(int)new_y][(int)engine->player.pos_x] != WALL)
+            engine->player.pos_y = new_y;
+    }
+
     if (engine->map->grid[(int)engine->player.pos_y][(int)engine->player.pos_x] == 'E')
     {
         ft_printf("\n========================================\n");
         ft_printf("                 ¡HONOR!                  \n");
         ft_printf("========================================\n\n");
-        return false;
+        return (false);
     }
-    return true;	
+
+    return (true);
 }
 
 bool	ft_handle_events(t_engine *engine)
