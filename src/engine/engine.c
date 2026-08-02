@@ -10,18 +10,26 @@ int	ft_init_engine(t_engine *engine)
 	    SDL_WINDOWPOS_CENTERED,
 	    SDL_WINDOWPOS_CENTERED,
 	    WIDTH, HEIGHT, SDL_WINDOW_SHOWN);
+
     if (!engine->pwindow)
 	return (SDL_Quit(), write(2, "Error creating window\n", 22), 0);
     engine->prenderer = SDL_CreateRenderer(engine->pwindow, -1,
 	    SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+
     if (!engine->prenderer)
 	return (SDL_Quit(), write(2, "Error creating renderer\n", 24), 0);
-    engine->screen_texture = SDL_CreateTexture(engine->prenderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
+    
+    engine->screen_texture = SDL_CreateTexture(engine->prenderer,
+	    SDL_PIXELFORMAT_RGBA8888,
+	    SDL_TEXTUREACCESS_STREAMING,
+	    WIDTH, HEIGHT);
     SDL_SetRelativeMouseMode(SDL_TRUE);
     tmp_surface = SDL_LoadBMP("src/engine/stone.bmp");
     if (!tmp_surface)
 	return (write(2, "Error in .bmp\n", 14),0);
-    engine->psurface = SDL_ConvertSurfaceFormat(tmp_surface, SDL_PIXELFORMAT_RGBA8888, 0);
+
+    engine->psurface = SDL_ConvertSurfaceFormat(tmp_surface,
+	    SDL_PIXELFORMAT_RGBA8888, 0);
     SDL_FreeSurface(tmp_surface);
     if (!engine->psurface)
 	return (write(2, "Error in converting BMP\n", 24), 0);
