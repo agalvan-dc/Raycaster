@@ -1,3 +1,14 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   maze_core.c                                        :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: agalvan-@student.42.fr          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/05 00:00:00 by agalvan-          #+#    #+#             */
+/*   Updated: 2026/12/05 00:00:00 by agalvan-         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 #include "maze.h"
 
 void	init_grid(t_maze *m)
@@ -20,21 +31,8 @@ void	init_grid(t_maze *m)
 
 void	do_basic(t_maze *m)
 {
-    int array_entry_x;
-    int array_entry_y;
-    int array_exit_x;
-    int array_exit_y;
-
-    init_grid(m);
-    put_ft_in_maze(m);
-    visit(m, 1, 1);
-    make_imperfect(m);
-
-    array_entry_x = (int)m->entry_x + (m->width / 2);
-    array_entry_y = (int)m->entry_y + (m->height / 2);
-    array_exit_x = (int)m->exit_x + (m->width / 2);
-    array_exit_y = (int)m->exit_y + (m->height / 2);
-
-    m->grid[array_entry_y][array_entry_x] = BLUE;
-    m->grid[array_exit_y][array_exit_x] = RED;
+	init_grid(m);
+	put_ft_in_maze(m);
+	visit(m, 1, 1);
+	make_imperfect(m);
 }

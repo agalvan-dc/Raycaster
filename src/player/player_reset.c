@@ -1,0 +1,36 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   player_reset.c                                     :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: agalvan-@student.42.fr          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/05 00:00:00 by agalvan-          #+#    #+#             */
+/*   Updated: 2026/12/05 00:00:00 by agalvan-         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+#include "raycaster.h"
+
+void	ft_player_stats(t_player *player)
+{
+	player->health = 100;
+	player->armor = 0;
+	player->ammo = 60;
+	player->score = 0;
+	player->pitch = 0.0;
+	player->bob_phase = 0.0;
+	player->bob_amount = 0.0;
+	player->hurt_timer = 0.0;
+}
+
+void	ft_reset_game(t_engine *engine)
+{
+	engine->won = 0;
+	engine->dead = 0;
+	engine->muzzle_timer = 0.0;
+	engine->shake_timer = 0.0;
+	engine->message_timer = 0.0;
+	engine->fire_cd = 0.0;
+	ft_init_player(&engine->player, engine->map_data);
+	ft_spawn_sprites(engine);
+}

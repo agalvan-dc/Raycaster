@@ -1,0 +1,8 @@
+# Reproducible dungeon: the same seed and options always build the same map.
+Width 49
+Height 33
+Seed 424242
+Complexity 3
+Rooms 18
+RoomTextures 1
+Hidden 3

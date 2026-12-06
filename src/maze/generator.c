@@ -1,3 +1,14 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   generator.c                                        :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: agalvan-@student.42.fr          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/05 00:00:00 by agalvan-          #+#    #+#             */
+/*   Updated: 2026/12/05 00:00:00 by agalvan-         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 #include "maze.h"
 
 void	get_step(int dir, int *dx, int *dy)
@@ -47,10 +58,10 @@ void	visit(t_maze *m, int x, int y)
 	while (i < 4)
 	{
 		get_step(dirs[i], &dx, &dy);
-		if (check_valid(m, x + (dx * 2), y + (dy * 2), dirs[i]))
+		if (check_valid(m, x + dx * 2, y + dy * 2, dirs[i]))
 		{
 			m->grid[y + dy][x + dx] = EMPTY;
-			visit(m, x + (dx * 2), y + (dy * 2));
+			visit(m, x + dx * 2, y + dy * 2);
 		}
 		i++;
 	}

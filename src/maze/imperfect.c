@@ -1,3 +1,14 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   imperfect.c                                        :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: agalvan-@student.42.fr          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/05 00:00:00 by agalvan-          #+#    #+#             */
+/*   Updated: 2026/12/05 00:00:00 by agalvan-         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 #include "maze.h"
 
 int	count_walls(t_maze *m, int x, int y, int *walls)
@@ -34,14 +45,13 @@ void	process_cell(t_maze *m, int x, int y)
 	int	count;
 	int	rand_idx;
 
-	if (m->grid[y][x] == EMPTY)
+	if (m->grid[y][x] != EMPTY)
+		return ;
+	count = count_walls(m, x, y, walls);
+	if (count == 3)
 	{
-		count = count_walls(m, x, y, walls);
-		if (count == 3)
-		{
-			rand_idx = rand() % count;
-			break_wall(m, x, y, walls[rand_idx]);
-		}
+		rand_idx = rand() % count;
+		break_wall(m, x, y, walls[rand_idx]);
 	}
 }
 

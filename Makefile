@@ -1,34 +1,95 @@
 NAME        = raycaster
 CC          = cc
-CFLAGS      = -Wall -Wextra -Werror
-
-# Rutas de inclusión (headers)
+CFLAGS      = -Wall -Wextra -Werror -O2
 INCLUDES    = -I. -I./src/libft -I./src/maze
-
-# Flags de SDL2
-LDFLAGS  = -lSDL2 -lm
+LDFLAGS     = -lSDL2 -lm
 
 LIBFT_DIR   = src/libft
 LIBFT       = $(LIBFT_DIR)/libft.a
 
 SRCS        = main.c \
+              src/game/game.c \
               src/engine/engine.c \
-              src/engine/minimap_renderer.c \
+              src/engine/color.c \
+              src/engine/enemy_stats.c \
+              src/engine/font.c \
+              src/engine/floor_gen.c \
+              src/engine/floor_pixels.c \
+              src/engine/floor_pixels2.c \
+              src/engine/hud.c \
+              src/engine/minimap.c \
+              src/engine/overlay.c \
+              src/engine/raycast.c \
+              src/engine/ray_dda.c \
+              src/engine/ray_init.c \
+              src/engine/ray_line.c \
+              src/engine/render_atmosphere.c \
+              src/engine/render_floor.c \
+              src/engine/render_frame.c \
+              src/engine/render_pixels.c \
+              src/engine/render_rect.c \
+              src/engine/render_texture.c \
+              src/engine/render_walls.c \
+              src/engine/render_weapon.c \
+              src/engine/sprite_barrel.c \
+              src/engine/sprite_enemy.c \
+              src/engine/sprite_exit.c \
+              src/engine/sprite_items.c \
+              src/engine/sprite_pickup.c \
+              src/engine/sprite_project.c \
+              src/engine/sprite_render.c \
+              src/engine/sprite_shoot.c \
+              src/engine/sprite_sort.c \
+              src/engine/sprite_spawn.c \
+              src/engine/sprite_update.c \
+              src/engine/sprite_weapon.c \
+              src/engine/texture.c \
+              src/engine/texture_draw.c \
+              src/engine/texture_bmp.c \
+              src/engine/texture_generate.c \
+              src/engine/texture_noise.c \
+              src/engine/texture_stone.c \
+              src/engine/theme_palette.c \
+              src/engine/wall_backrooms.c \
+              src/engine/wall_gen.c \
+              src/engine/wall_industrial.c \
+              src/engine/wall_other.c \
+              src/engine/wall_pool.c \
+              src/engine/wall_stone.c \
+              src/engine/wall_tech.c \
+              src/engine/weapon_stats.c \
               src/events/event.c \
               src/events/event_loop.c \
+              src/menu/menu.c \
+              src/menu/menu_action.c \
+              src/menu/menu_adjust.c \
+              src/menu/menu_config.c \
+              src/menu/menu_input.c \
+              src/menu/menu_map.c \
+              src/menu/menu_pages.c \
+              src/menu/menu_render.c \
+              src/menu/menu_seed.c \
               src/parsing/parsing.c \
-              src/player/player.c \
-	      src/maze/display.c \
+              src/parsing/parsing_keys.c \
+              src/parsing/default.c \
+              src/player/player_init.c \
+              src/player/player_reset.c \
+              src/player/player_update.c \
+              src/maze/display.c \
+              src/maze/dungeon.c \
+              src/maze/dungeon_corridors.c \
+              src/maze/dungeon_exit.c \
+              src/maze/dungeon_rooms.c \
+              src/maze/dungeon_theme.c \
               src/maze/ft_42.c \
               src/maze/generator.c \
               src/maze/imperfect.c \
               src/maze/maze.c \
               src/maze/maze_core.c \
-              src/maze/utils.c \
+              src/maze/utils.c
 
 OBJS        = $(SRCS:.c=.o)
 
-# Detección del Sistema Operativo para la regla 'install'
 UNAME_S := $(shell uname -s)
 
 MAKEFLAGS += -s
@@ -51,19 +112,16 @@ clean:
 	@echo "Limpiando archivos objeto..."
 	@rm -f $(OBJS)
 	@$(MAKE) -s clean -C $(LIBFT_DIR) 2>/dev/null || true
-	@if [ -f $(MAZE_DIR)/Makefile ]; then $(MAKE) clean -s -C src/maze; fi
 	printf "\033[33mObjetos limpiados.\033[0m\n"
 
 fclean: clean
 	@echo "Limpiando binarios..."
 	@rm -f $(NAME)
 	@$(MAKE) fclean -s -C $(LIBFT_DIR) 2>/dev/null || true
-	@if [ -f $(MAZE_DIR)/Makefile ]; then $(MAKE) clean -s -C src/maze; fi
 	printf "\033[31mBinarios y ejecutable limpiados.\033[0m\n"
 
 re: fclean all
 
-# Regla para instalar SDL2 según el sistema operativo
 install:
 	@echo "Detectando sistema operativo para instalar SDL2..."
 	@if [ "$(UNAME_S)" = "Linux" ]; then \
@@ -77,17 +135,17 @@ install:
 			echo "Arch Linux detectado. Instalando SDL2..."; \
 			sudo pacman -S --noconfirm sdl2; \
 		else \
-			echo "Gestor de paquetes de Linux no soportado. Por favor, instala SDL2 manualmente."; \
+			echo "Gestor de paquetes no soportado. Instala SDL2 manualmente."; \
 		fi; \
 	elif [ "$(UNAME_S)" = "Darwin" ]; then \
 		if command -v brew >/dev/null 2>&1; then \
 			echo "macOS detectado. Instalando SDL2 vía Homebrew..."; \
 			brew install sdl2; \
 		else \
-			echo "Homebrew no está instalado. Instálalo primero (https://brew.sh/) o compila SDL2 manualmente."; \
+			echo "Homebrew no está instalado. Instálalo primero."; \
 		fi; \
 	else \
-		echo "Sistema operativo no soportado por este script automático."; \
+		echo "Sistema operativo no soportado por este script."; \
 	fi
 
 .PHONY: all clean fclean re install

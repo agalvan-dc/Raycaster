@@ -1,0 +1,7 @@
+# Default dungeon configuration.
+# Width/Height are optional: when omitted the generator picks a random
+# non-square size for every run. Add "Seed <n>" for a reproducible map.
+Complexity 2
+Rooms 14
+RoomTextures 1
+Hidden 2
