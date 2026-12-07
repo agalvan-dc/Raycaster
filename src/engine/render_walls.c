@@ -80,7 +80,8 @@ void	ft_draw_wall(t_engine *engine, t_ray *ray, int x)
 {
 	t_wallcol	col;
 	uint32_t	*row;
-	uint32_t	color;
+	int			grad;
+	int			shade;
 	int			y;
 
 	ft_wallcol_init(engine, ray, &col);
@@ -88,9 +89,12 @@ void	ft_draw_wall(t_engine *engine, t_ray *ray, int x)
 	row = engine->pixels + y * engine->pitch;
 	while (y <= ray->draw_end)
 	{
-		color = col.tex->pixels[(((int)col.tex_pos) & (TEX_SIZE - 1))
-			* col.tex->width + col.tex_x];
-		row[x] = ft_shade(color, col.shade);
+		grad = ((int)col.tex_pos & (TEX_SIZE - 1)) - TEX_SIZE / 2;
+		if (grad < 0)
+			grad = -grad;
+		shade = col.shade - grad * col.shade / 512;
+		row[x] = ft_shade(col.tex->pixels[(((int)col.tex_pos)
+					& (TEX_SIZE - 1)) * col.tex->width + col.tex_x], shade);
 		col.tex_pos += col.step;
 		row += engine->pitch;
 		y++;

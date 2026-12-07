@@ -26,6 +26,8 @@ int	ft_generate_sprites(t_engine *engine)
 	ft_gen_lamp(&engine->sprites[SPR_LAMP]);
 	ft_gen_health(&engine->sprites[SPR_HEALTH]);
 	ft_gen_ammo(&engine->sprites[SPR_AMMO]);
+	ft_gen_shells(&engine->sprites[SPR_SHELLS]);
+	ft_gen_smg_ammo(&engine->sprites[SPR_SMG_AMMO]);
 	ft_gen_armor(&engine->sprites[SPR_ARMOR]);
 	ft_gen_lurker(&engine->sprites[SPR_LURKER]);
 	ft_gen_smiler(&engine->sprites[SPR_SMILER]);
@@ -37,20 +39,27 @@ int	ft_generate_sprites(t_engine *engine)
 int	ft_generate_weapon(t_engine *engine)
 {
 	int	i;
+	int	frame;
 
 	i = 0;
-	while (i < WEAPON_COUNT * 2)
+	while (i < WEAPON_COUNT * WEAPON_FRAMES)
 	{
 		if (!ft_texture_new(&engine->weapon[i], TEX_SIZE, TEX_SIZE))
 			return (0);
 		i++;
 	}
-	ft_gen_weapon(&engine->weapon[0], WEAPON_PISTOL, 0);
-	ft_gen_weapon(&engine->weapon[1], WEAPON_PISTOL, 1);
-	ft_gen_weapon(&engine->weapon[2], WEAPON_SHOTGUN, 0);
-	ft_gen_weapon(&engine->weapon[3], WEAPON_SHOTGUN, 1);
-	ft_gen_weapon(&engine->weapon[4], WEAPON_SMG, 0);
-	ft_gen_weapon(&engine->weapon[5], WEAPON_SMG, 1);
+	i = 0;
+	while (i < WEAPON_COUNT)
+	{
+		frame = 0;
+		while (frame < WEAPON_FRAMES)
+		{
+			ft_gen_weapon(&engine->weapon[i * WEAPON_FRAMES + frame],
+				i, frame);
+			frame++;
+		}
+		i++;
+	}
 	return (1);
 }
 

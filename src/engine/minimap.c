@@ -57,3 +57,11 @@ void	ft_render_minimap(t_engine *engine)
 			+ (int)(engine->player.pos_y * MINIMAP_SCALE) - 1, 3, 3);
 	ft_fill_rect(engine, r, 0xFFFFA030);
 }
+
+void	ft_render_map_layer(t_engine *engine)
+{
+	if (engine->game_mode == MODE_DEBUG)
+		ft_render_debug(engine);
+	else if (engine->show_minimap)
+		ft_render_minimap(engine);
+}

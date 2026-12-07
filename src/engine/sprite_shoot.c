@@ -57,7 +57,7 @@ static t_sprite	*ft_find_target(t_engine *engine, double range, double dot)
 	return (hit);
 }
 
-static void	ft_hit_enemy(t_engine *engine, t_sprite *s, int damage)
+void	ft_damage_enemy(t_engine *engine, t_sprite *s, int damage)
 {
 	const t_enemy_stat	*st;
 
@@ -68,9 +68,35 @@ static void	ft_hit_enemy(t_engine *engine, t_sprite *s, int damage)
 	s->active = 0;
 	st = ft_enemy_info(s->type);
 	engine->player.score += st->score;
+	engine->kills++;
+	engine->level_kills++;
 	snprintf(engine->message, sizeof(engine->message), "%s DOWN +%d",
 		ft_enemy_name(s->type), st->score);
 	engine->message_timer = 1.8;
+	ft_gain_xp(engine, st->score);
+}
+
+static int	ft_ready_shot(t_engine *engine, const t_weapon_stat *w)
+{
+	int	weapon;
+
+	weapon = engine->current_weapon;
+	if (engine->player.ammo[weapon] < w->ammo_cost)
+	{
+		snprintf(engine->message, sizeof(engine->message), "OUT OF %s",
+			w->ammo_name);
+		engine->message_timer = 0.8;
+		return (0);
+	}
+	engine->player.ammo[weapon] -= w->ammo_cost;
+	engine->fire_cd = ft_skill_cooldown(engine, w->cooldown);
+	engine->muzzle_timer = 0.09;
+	engine->weapon_anim_time = 0.10 + engine->fire_cd * 0.4;
+	if (engine->weapon_anim_time > 0.22)
+		engine->weapon_anim_time = 0.22;
+	engine->weapon_anim_timer = engine->weapon_anim_time;
+	engine->shake_timer = 0.12;
+	return (1);
 }
 
 void	ft_shoot(t_engine *engine)
@@ -78,22 +104,20 @@ void	ft_shoot(t_engine *engine)
 	const t_weapon_stat	*w;
 	t_sprite			*target;
 	int					i;
+	int					damage;
 
 	if (engine->won || engine->dead || engine->fire_cd > 0.0)
 		return ;
 	w = ft_weapon_info(engine->current_weapon);
-	if (engine->player.ammo < w->ammo_cost)
+	if (!ft_ready_shot(engine, w))
 		return ;
-	engine->player.ammo -= w->ammo_cost;
-	engine->fire_cd = w->cooldown;
-	engine->muzzle_timer = 0.09;
-	engine->shake_timer = 0.12;
+	damage = ft_skill_damage(engine, w->damage);
 	i = 0;
 	while (i < w->pellets)
 	{
 		target = ft_find_target(engine, w->range, 1.0 - w->spread);
 		if (target)
-			ft_hit_enemy(engine, target, w->damage);
+			ft_damage_enemy(engine, target, ft_skill_crit(engine, damage));
 		i++;
 	}
 }

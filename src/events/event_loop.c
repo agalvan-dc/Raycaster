@@ -15,6 +15,8 @@ void	ft_update_timers(t_engine *engine)
 {
 	if (engine->muzzle_timer > 0.0)
 		engine->muzzle_timer -= engine->dt;
+	if (engine->weapon_anim_timer > 0.0)
+		engine->weapon_anim_timer -= engine->dt;
 	if (engine->shake_timer > 0.0)
 		engine->shake_timer -= engine->dt;
 	if (engine->message_timer > 0.0)

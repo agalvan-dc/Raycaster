@@ -1,0 +1,394 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-07",
+  "project": {
+    "name": "raycaster",
+    "language": "C",
+    "graphics": "SDL2",
+    "kind": "first-person raycasting dungeon crawler",
+    "working_directory": "/home/agalvan-/Documents/raycaster",
+    "entrypoint": "main.c",
+    "binary": "raycaster",
+    "git_branch": "main",
+    "commit_policy": "do not commit unless the user explicitly asks"
+  },
+  "build": {
+    "command": "make",
+    "clean_command": "make clean",
+    "compiler": "cc",
+    "flags": "-Wall -Wextra -Werror -O2",
+    "libraries": "-lSDL2 -lm",
+    "header_dependency_warning": "The Makefile has no header dependency tracking. Run 'make clean' after editing raycaster.h or any header.",
+    "default_run": "./raycaster",
+    "run_with_config": "./raycaster config_seed.txt",
+    "headless_smoke_test": "SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software timeout 2 ./raycaster; test $? -eq 124"
+  },
+  "progress_snapshot": {
+    "as_of": "2026-12-07",
+    "branch": "main",
+    "status": "palette expansion, campaign phase 1 and weapon systems implemented and verified",
+    "commit_policy": "no commit made; all work remains uncommitted on purpose",
+    "completed_this_session": [
+      "expanded to 9 color themes with warm, cool and mint grades, for 27 wall textures",
+      "enabled per-room mixed themes by default and added the violet HOTEL theme",
+      "added the ROOM THEMES HUD label when force_theme is off and G toggles it",
+      "added 4-frame weapon animation: idle, large flash, small flash and settle",
+      "split ammo into BULLETS, SHELLS and 9MM with dedicated pickups and HUD bars",
+      "added campaign phase 1: XP on kill, level-ups, points and a 9-node passive tree",
+      "added the MENU_SKILLS page with prerequisites, costs and passive effect application",
+      "persisted level, xp, points, skills and ammo through t_progress on level transition",
+      "documented the new systems, controls and Mermaid diagrams in README.md"
+    ],
+    "verification": {
+      "build": {
+        "command": "make clean && make",
+        "result": "passed with -Wall -Wextra -Werror -O2 and no warnings",
+        "last_run": "2026-12-07"
+      },
+      "norminette": {
+        "command": "norminette src raycaster.h main.c",
+        "result": "all files OK; only GLOBAL_VAR_DETECTED notices remain",
+        "last_run": "2026-12-07"
+      },
+      "json_validity": {
+        "command": "python3 -m json.tool docs/implementation_state.json",
+        "result": "valid JSON",
+        "last_run": "2026-12-07"
+      },
+      "smoke_tests": [
+        {
+          "command": "SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software timeout 2 ./raycaster",
+          "result": "exit 124 as expected"
+        },
+        {
+          "command": "SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software timeout 2 ./raycaster config_seed.txt --imperfect",
+          "result": "exit 124 as expected"
+        }
+      ],
+      "skill_logic": "unit checks previously passed for gating, purchase, XP level-up and passive values"
+    },
+    "working_tree": {
+      "state": "dirty on purpose while changes are reviewed",
+      "modified_files": 39,
+      "untracked_files": 18,
+      "note": "untracked count includes build artifacts; use git status for the exact list"
+    },
+    "pending": [
+      "additional data-driven weapons: rifle, railgun, plasma, flamethrower and double barrel",
+      "active abilities with cooldowns plus an ability and cooldown HUD",
+      "persistent campaign save file across sessions",
+      "manual playtest of the skills page, ammo pickups and weapon animation feel",
+      "commit only when the user explicitly requests it"
+    ],
+    "next_move": "start phase 2 with data-driven weapons or active abilities, keeping the JSON and README in sync"
+  },
+  "norminette": {
+    "command": "norminette src raycaster.h main.c",
+    "status": "clean except GLOBAL_VAR_DETECTED notices",
+    "rules": {
+      "max_functions_per_file": 5,
+      "max_lines_per_function": 25,
+      "max_parameters_per_function": 4,
+      "max_local_variables_per_function": 5,
+      "forbidden": ["ternary", "for", "do", "switch", "goto"],
+      "indentation": "tabs",
+      "max_columns": 80,
+      "required_file_header_lines": 42
+    },
+    "notes": [
+      "GLOBAL_VAR_DETECTED is a notice, not an error.",
+      "When a file is already at 5 functions, create a new .c file instead of adding a sixth.",
+      "Remember to add every new .c file to SRCS in the Makefile."
+    ]
+  },
+  "controls": {
+    "movement": {
+      "W": "forward",
+      "S": "backward",
+      "A": "strafe left",
+      "D": "strafe right",
+      "left_right_arrows": "rotate",
+      "mouse": "look when mouse_look is enabled"
+    },
+    "combat": {
+      "SPACE": "fire current weapon",
+      "1": "select pistol",
+      "2": "select shotgun",
+      "3": "select smg",
+      "R": "reset the current run"
+    },
+    "display": {
+      "M": "toggle minimap",
+      "TAB": "toggle mouse look",
+      "G": "toggle global theme versus per-room themes"
+    },
+    "themes": {
+      "F1": "backrooms",
+      "F2": "office",
+      "F3": "pool",
+      "F4": "garage",
+      "F5": "mall",
+      "F6": "industrial",
+      "F7": "cycle game mode",
+      "F8": "hospital",
+      "F9": "subway",
+      "F10": "hotel"
+    },
+    "menu": {
+      "ESCAPE": "open or close menu",
+      "UP_DOWN": "navigate",
+      "LEFT_RIGHT": "adjust value",
+      "ENTER_SPACE": "activate"
+    }
+  },
+  "architecture": {
+    "main_loop": "src/events/event_loop.c",
+    "render_pipeline": [
+      "ft_render_frame",
+      "ft_render_floor_ceiling",
+      "ft_render_walls",
+      "ft_render_sprites",
+      "ft_render_weapon",
+      "ft_render_atmosphere",
+      "ft_render_hud",
+      "ft_render_minimap",
+      "ft_menu_render"
+    ],
+    "state_owner": "t_engine in raycaster.h",
+    "player_state": "t_player in raycaster.h",
+    "map_source": "t_maze in src/maze/maze.h",
+    "game_modes": ["MODE_EXPLORE", "MODE_CAMPAIGN", "MODE_KILL_ALL", "MODE_DEBUG"],
+    "menu_screens": ["MENU_CLOSED", "MENU_MAIN", "MENU_MAPS", "MENU_CONFIG", "MENU_WEAPONS", "MENU_SKILLS", "MENU_MODES"],
+    "textures": {
+      "walls": "27 textures = 9 themes x 3 variants",
+      "floors": "9 theme textures",
+      "ceilings": "9 theme textures",
+      "sprites": "one texture per SPR_* type",
+      "weapons": "WEAPON_COUNT x WEAPON_FRAMES animation frames",
+      "size": "64x64 generated at startup"
+    }
+  },
+  "implemented": {
+    "map": {
+      "generator": "seeded procedural dungeon with rooms, corridors and hidden rooms",
+      "presets": 10,
+      "config_file_support": true,
+      "imperfect_flag": "--imperfect",
+      "room_textures": "per-room cyclic theme assignment"
+    },
+    "rendering": {
+      "raycasting": "DDA grid raycaster",
+      "sprites": "depth-sorted billboards with z-buffer",
+      "floors_ceilings": "textured floor/ceiling casting",
+      "weathering": "ft_weather_texture multiscale noise pass",
+      "ambient_occlusion": "vertical wall AO plus vignette",
+      "atmosphere": "per-theme translucent wash"
+    },
+    "themes": {
+      "count": 9,
+      "names": ["BACKROOMS", "OFFICE", "POOL", "GARAGE", "MALL", "INDUSTRIAL", "HOSPITAL", "SUBWAY", "HOTEL"],
+      "palette_families": ["yellow", "ice blue", "cyan", "slate", "jade", "amber", "mint", "indigo", "violet"],
+      "variant_grades": ["warm amber", "cool blue", "mint green"],
+      "default_behavior": "per-room mixed themes",
+      "hud_label": "ROOM THEMES when force_theme is off"
+    },
+    "modes": {
+      "EXPLORE": "sandbox",
+      "CAMPAIGN": "exit advances to a new seeded level and preserves stats",
+      "KILL_ALL": "exit stays sealed until every hostile is dead",
+      "DEBUG": "debug overlay and diagnostics"
+    },
+    "enemies": ["LURKER", "SMILER", "BRUTE"],
+    "pickups": ["MEDKIT", "AMMO (bullets)", "SHELLS", "SMG_AMMO", "ARMOR"],
+    "weapons": ["PISTOL", "SHOTGUN", "SMG"],
+    "weapon_animation": {
+      "frames_per_weapon": 4,
+      "frames": ["idle", "recoil + large flash", "recoil + small flash", "settle"],
+      "timer_fields": ["weapon_anim_timer", "weapon_anim_time"]
+    },
+    "ammo": {
+      "model": "independent reserve per weapon",
+      "player_field": "int ammo[WEAPON_COUNT]",
+      "pickups": "three distinct ammo sprites",
+      "persistence": "copied by t_progress during campaign transitions"
+    },
+    "skills": {
+      "nodes": 9,
+      "storage": "t_player.skills bitmask",
+      "xp_field": "t_player.xp",
+      "level_field": "t_player.level",
+      "points_field": "t_player.points",
+      "menu_screen": "MENU_SKILLS",
+      "starting_points": 1,
+      "persistence": "copied by t_progress during campaign transitions"
+    }
+  },
+  "weapons": {
+    "source_of_truth": "src/engine/weapon_stats.c",
+    "selector": "src/events/event.c",
+    "shooting": "src/engine/sprite_shoot.c",
+    "render": "src/engine/render_weapon.c",
+    "texture_generation": "src/engine/sprite_weapon.c",
+    "current_table": [
+      {
+        "id": "WEAPON_PISTOL",
+        "name": "PISTOL",
+        "damage": 32,
+        "pellets": 1,
+        "spread": 0.006,
+        "cooldown": 0.30,
+        "range": 14.0,
+        "ammo_cost": 1,
+        "ammo_name": "BULLETS",
+        "start_ammo": 60,
+        "max_ammo": 160,
+        "pickup_ammo": 24
+      },
+      {
+        "id": "WEAPON_SHOTGUN",
+        "name": "SHOTGUN",
+        "damage": 16,
+        "pellets": 6,
+        "spread": 0.110,
+        "cooldown": 0.85,
+        "range": 8.0,
+        "ammo_cost": 1,
+        "ammo_name": "SHELLS",
+        "start_ammo": 12,
+        "max_ammo": 60,
+        "pickup_ammo": 8
+      },
+      {
+        "id": "WEAPON_SMG",
+        "name": "SMG",
+        "damage": 11,
+        "pellets": 1,
+        "spread": 0.030,
+        "cooldown": 0.09,
+        "range": 11.0,
+        "ammo_cost": 1,
+        "ammo_name": "9MM",
+        "start_ammo": 90,
+        "max_ammo": 240,
+        "pickup_ammo": 40
+      }
+    ]
+  },
+  "target_weapon_animation_and_ammo": {
+    "status": "implemented in this iteration",
+    "animation": {
+      "frames_per_weapon": 4,
+      "frame_meaning": ["idle", "recoil + large muzzle flash", "recoil + small muzzle flash", "settle"],
+      "engine_fields": ["weapon_anim_timer", "weapon_anim_time"],
+      "timer_decay": "src/events/event_loop.c in ft_update_timers",
+      "frame_selection": "src/engine/render_weapon.c computes frame from timer ratio",
+      "texture_layout": "engine->weapon[weapon * WEAPON_FRAMES + frame]",
+      "fire_duration": "0.10 + cooldown * 0.4, capped at 0.22 seconds"
+    },
+    "ammo": {
+      "model": "one independent reserve pool per weapon",
+      "player_field": "int ammo[WEAPON_COUNT]",
+      "weapon_fields": ["max_ammo", "pickup_ammo", "ammo_name"],
+      "planned_values": [
+        {"weapon": "PISTOL", "ammo_name": "BULLETS", "start": 60, "max": 160, "pickup": 24},
+        {"weapon": "SHOTGUN", "ammo_name": "SHELLS", "start": 12, "max": 60, "pickup": 8},
+        {"weapon": "SMG", "ammo_name": "9MM", "start": 90, "max": 240, "pickup": 40}
+      ],
+      "pickup_sprites": ["SPR_AMMO (pistol bullets)", "SPR_SHELLS (shotgun shells)", "SPR_SMG_AMMO (smg magazine)"],
+      "hud": "shows current weapon ammo name and reserve, bar scaled by that weapon max_ammo",
+      "campaign_persistence": "level save/restore must copy the whole ammo array"
+    }
+  },
+  "campaign_plan": {
+    "status": "phase 1 implemented in this iteration",
+    "phase_1_scope": {
+      "xp": "enemies award XP on death",
+      "levels": "XP thresholds grant one skill point per level",
+      "passive_tree": "9 data-driven nodes with prerequisites",
+      "menu": "new SKILLS page reachable from the main menu",
+      "persistence": "level, xp, points and unlocked bits survive campaign level transitions"
+    },
+    "data_design": {
+      "skill_struct": {
+        "name": "const char *",
+        "parent": "int (-1 for root)",
+        "cost": "int",
+        "stat": "enum skill stat",
+        "value": "int",
+        "description": "const char *"
+      },
+      "unlocked_storage": "bitmask in t_player.skills",
+      "skill_count": 9,
+      "branches": ["vitality", "offense", "mobility"]
+    },
+    "planned_nodes": [
+      {"name": "TOUGHNESS", "parent": -1, "cost": 1, "effect": "+25 max HP"},
+      {"name": "THICK SKIN", "parent": 0, "cost": 1, "effect": "10% incoming damage reduction"},
+      {"name": "REGENERATION", "parent": 1, "cost": 2, "effect": "slow health regeneration"},
+      {"name": "MARKSMAN", "parent": -1, "cost": 1, "effect": "+15% weapon damage"},
+      {"name": "QUICK HANDS", "parent": 3, "cost": 1, "effect": "+15% fire rate"},
+      {"name": "EXECUTIONER", "parent": 4, "cost": 2, "effect": "15% critical damage chance"},
+      {"name": "LIGHT FEET", "parent": -1, "cost": 1, "effect": "+12% movement speed"},
+      {"name": "SCAVENGER", "parent": 6, "cost": 1, "effect": "+50% ammo pickup"},
+      {"name": "MAGNET", "parent": 7, "cost": 2, "effect": "larger pickup radius"}
+    ],
+    "future_phases": [
+      "more data-driven weapons: rifle, railgun, plasma, flamethrower, double barrel",
+      "active abilities with cooldowns bound to Q/E/R",
+      "ability UI and cooldown HUD",
+      "campaign save file for progression between sessions"
+    ]
+  },
+  "important_files": {
+    "src/engine/weapon_stats.c": "weapon table",
+    "src/engine/sprite_weapon.c": "weapon frame textures",
+    "src/engine/render_weapon.c": "first-person weapon rendering and frame selection",
+    "src/engine/sprite_shoot.c": "hitscan shooting and ammo consumption",
+    "src/engine/sprite_items.c": "pickup textures",
+    "src/engine/sprite_pickup.c": "pickup application",
+    "src/engine/sprite_spawn.c": "pickup and enemy spawning",
+    "src/engine/sprite_update.c": "pickup detection",
+    "src/engine/sprite_project.c": "sprite scale",
+    "src/engine/hud.c": "health, armor, ammo, score HUD",
+    "src/engine/hud_info.c": "mode, level, hostiles, theme, weapon HUD",
+    "src/engine/texture_generate.c": "texture allocation and generation entrypoint",
+    "src/game/level.c": "campaign level transition and stat persistence",
+    "src/player/player_reset.c": "initial player stats",
+    "src/menu/menu_pages.c": "menu page renderers",
+    "src/menu/menu_action.c": "menu activation",
+    "src/menu/menu_input.c": "menu navigation counts",
+    "src/game/skill.c": "XP thresholds, level-ups and skill purchase",
+    "src/game/skill_stats.c": "skill tree data",
+    "src/game/skill_apply.c": "max HP, damage, cooldown, speed and damage reduction",
+    "src/game/skill_util.c": "ammo bonus, pickup radius, crit, regeneration and immediate effects",
+    "src/menu/menu_skills.c": "skills page render and action"
+  },
+  "invariants": [
+    "Default run uses per-room themes (force_theme = 0).",
+    "Seed remains reproducible when a seed is supplied.",
+    "Rooms, corridors and hidden rooms must keep working.",
+    "Config defaults and --imperfect must keep working.",
+    "Do not commit changes without explicit user request.",
+    "Keep every .c file at 5 functions or fewer.",
+    "Run make clean after changing raycaster.h."
+  ],
+  "testing_checklist": [
+    "make clean && make",
+    "norminette src raycaster.h main.c",
+    "SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software timeout 2 ./raycaster (expect exit 124)",
+    "same smoke test with config_seed.txt and --imperfect",
+    "manually verify F1-F10 theme selection, G toggle and F7 mode cycle",
+    "manually verify 1/2/3 weapon selection, firing, distinct ammo HUD and ammo pickups",
+    "manually verify the SKILLS menu page purchases with enough points",
+    "unit-test skill gating, purchase, XP level-up and passive values"
+  ],
+  "roadmap": [
+    {"step": 1, "item": "document state in docs/implementation_state.json", "status": "done"},
+    {"step": 2, "item": "multi-frame weapon animations", "status": "done"},
+    {"step": 3, "item": "per-weapon ammo pools, pickups and HUD", "status": "done"},
+    {"step": 4, "item": "XP, levels and 9-node passive tree with menu page", "status": "done"},
+    {"step": 5, "item": "additional data-driven weapons", "status": "planned"},
+    {"step": 6, "item": "active abilities with cooldowns", "status": "planned"},
+    {"step": 7, "item": "persistent campaign save file", "status": "planned"}
+  ]
+}

@@ -107,5 +107,11 @@ void	ft_check_exit(t_engine *engine)
 		|| cy >= engine->map->height)
 		return ;
 	if (engine->map->grid[cy][cx] == 'E')
-		engine->won = 1;
+	{
+		if (!engine->on_exit && !engine->won && !engine->dead)
+			ft_exit_reached(engine);
+		engine->on_exit = 1;
+	}
+	else
+		engine->on_exit = 0;
 }

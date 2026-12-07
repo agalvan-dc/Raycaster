@@ -51,3 +51,24 @@ void	ft_menu_config(t_engine *engine)
 		i++;
 	}
 }
+
+void	ft_menu_modes(t_engine *engine)
+{
+	static const char	*desc[MODE_COUNT] = {
+		"FREE ROAM, EXIT WHEN READY",
+		"NEXT LEVEL AFTER EACH EXIT",
+		"KILL ALL HOSTILES TO UNLOCK",
+		"REVEAL HIDDEN ROOMS AND FOES"
+	};
+	int					i;
+
+	ft_menu_title(engine, "GAME MODE");
+	i = 0;
+	while (i < MODE_COUNT)
+	{
+		ft_menu_item(engine, ft_mode_name(i), 96 + i * 34,
+			i == engine->menu.cursor);
+		i++;
+	}
+	ft_menu_item(engine, desc[engine->menu.cursor], 244, 0);
+}

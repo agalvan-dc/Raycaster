@@ -9,6 +9,13 @@ LIBFT       = $(LIBFT_DIR)/libft.a
 
 SRCS        = main.c \
               src/game/game.c \
+              src/game/mode.c \
+              src/game/level.c \
+              src/game/skill.c \
+              src/game/skill_apply.c \
+              src/game/skill_stats.c \
+              src/game/skill_util.c \
+              src/game/theme.c \
               src/engine/engine.c \
               src/engine/color.c \
               src/engine/enemy_stats.c \
@@ -16,7 +23,10 @@ SRCS        = main.c \
               src/engine/floor_gen.c \
               src/engine/floor_pixels.c \
               src/engine/floor_pixels2.c \
+              src/engine/floor_pixels3.c \
+              src/engine/debug.c \
               src/engine/hud.c \
+              src/engine/hud_info.c \
               src/engine/minimap.c \
               src/engine/overlay.c \
               src/engine/raycast.c \
@@ -49,13 +59,17 @@ SRCS        = main.c \
               src/engine/texture_generate.c \
               src/engine/texture_noise.c \
               src/engine/texture_stone.c \
+              src/engine/texture_weather.c \
               src/engine/theme_palette.c \
               src/engine/wall_backrooms.c \
               src/engine/wall_gen.c \
+              src/engine/wall_hospital.c \
+              src/engine/wall_hotel.c \
               src/engine/wall_industrial.c \
               src/engine/wall_other.c \
               src/engine/wall_pool.c \
               src/engine/wall_stone.c \
+              src/engine/wall_subway.c \
               src/engine/wall_tech.c \
               src/engine/weapon_stats.c \
               src/events/event.c \
@@ -66,9 +80,11 @@ SRCS        = main.c \
               src/menu/menu_config.c \
               src/menu/menu_input.c \
               src/menu/menu_map.c \
+              src/menu/menu_mode.c \
               src/menu/menu_pages.c \
               src/menu/menu_render.c \
               src/menu/menu_seed.c \
+              src/menu/menu_skills.c \
               src/parsing/parsing.c \
               src/parsing/parsing_keys.c \
               src/parsing/default.c \

@@ -64,6 +64,7 @@ void	ft_update_player(t_engine *engine)
 	speed = WALK_SPEED * engine->dt;
 	if (keys[SDL_SCANCODE_LSHIFT])
 		speed = RUN_SPEED * engine->dt;
+	speed *= ft_skill_speed(engine);
 	ft_move_keys(engine, keys, speed);
 	engine->player.bob_phase += speed * 10.0;
 	engine->player.bob_amount = 0.0;
@@ -72,5 +73,6 @@ void	ft_update_player(t_engine *engine)
 		engine->player.bob_amount = 1.0;
 	if (engine->player.hurt_timer > 0.0)
 		engine->player.hurt_timer -= engine->dt;
+	ft_skill_regen(engine, engine->dt);
 	ft_check_exit(engine);
 }

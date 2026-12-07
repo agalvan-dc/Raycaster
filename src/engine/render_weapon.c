@@ -11,16 +11,32 @@
 /* ************************************************************************** */
 #include "raycaster.h"
 
+static int	ft_weapon_frame(t_engine *engine)
+{
+	int	frame;
+
+	frame = 0;
+	if (engine->weapon_anim_timer <= 0.0 || engine->weapon_anim_time <= 0.0)
+		return (0);
+	frame = (int)((1.0 - engine->weapon_anim_timer
+				/ engine->weapon_anim_time) * (WEAPON_FRAMES - 1)) + 1;
+	if (frame < 1)
+		frame = 1;
+	if (frame >= WEAPON_FRAMES)
+		frame = WEAPON_FRAMES - 1;
+	return (frame);
+}
+
 void	ft_render_weapon(t_engine *engine)
 {
 	t_texture	*tex;
 	t_rect		dst;
 	int			bob;
 	int			lift;
+	int			frame;
 
-	tex = &engine->weapon[engine->current_weapon * 2];
-	if (engine->muzzle_timer > 0.0)
-		tex = &engine->weapon[engine->current_weapon * 2 + 1];
+	frame = ft_weapon_frame(engine);
+	tex = &engine->weapon[engine->current_weapon * WEAPON_FRAMES + frame];
 	bob = (int)(sin(engine->player.bob_phase) * 9.0
 			* engine->player.bob_amount);
 	lift = 0;

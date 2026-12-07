@@ -34,8 +34,10 @@ static void	ft_tint_floors(t_engine *engine)
 	i = 0;
 	while (i < THEME_COUNT)
 	{
-		ft_tint_texture(&engine->floors[i], i);
-		ft_tint_texture(&engine->ceilings[i], i);
+		ft_tint_texture(&engine->floors[i], i, 0);
+		ft_tint_texture(&engine->ceilings[i], i, 1);
+		ft_weather_texture(&engine->floors[i], i * 53 + 7);
+		ft_weather_texture(&engine->ceilings[i], i * 59 + 11);
 		i++;
 	}
 }
@@ -58,6 +60,12 @@ static void	ft_fill_floors_b(t_engine *engine)
 	ft_fill_texture(&engine->ceilings[3], ft_grate_pixel, 191);
 	ft_fill_texture(&engine->ceilings[4], ft_tile_pixel, 211);
 	ft_fill_texture(&engine->ceilings[5], ft_metal_pixel, 233);
+	ft_fill_texture(&engine->floors[6], ft_linoleum_pixel, 71);
+	ft_fill_texture(&engine->floors[7], ft_asphalt_pixel, 89);
+	ft_fill_texture(&engine->floors[8], ft_wood_pixel, 113);
+	ft_fill_texture(&engine->ceilings[6], ft_tile_pixel, 251);
+	ft_fill_texture(&engine->ceilings[7], ft_concrete_pixel, 269);
+	ft_fill_texture(&engine->ceilings[8], ft_wood_pixel, 283);
 }
 
 int	ft_generate_floors(t_engine *engine)

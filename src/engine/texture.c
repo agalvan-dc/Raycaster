@@ -32,7 +32,8 @@ void	ft_texture_free(t_texture *tex)
 const char	*ft_theme_name(int theme)
 {
 	static const char	*names[THEME_COUNT] = {
-		"BACKROOMS", "OFFICE", "POOL", "GARAGE", "MALL", "INDUSTRIAL"
+		"BACKROOMS", "OFFICE", "POOL", "GARAGE", "MALL", "INDUSTRIAL",
+		"HOSPITAL", "SUBWAY", "HOTEL"
 	};
 
 	if (theme < 0 || theme >= THEME_COUNT)

@@ -35,6 +35,22 @@
 # define C_BLUE "\033[44m  \033[0m"
 # define C_RED "\033[41m  \033[0m"
 
+# define MAX_ROOMS 96
+# define DUNGEON_THEMES 9
+
+typedef struct s_room
+{
+	int	x;
+	int	y;
+	int	w;
+	int	h;
+	int	cx;
+	int	cy;
+	int	theme;
+	int	hidden;
+	int	shape;
+}	t_room;
+
 typedef struct s_maze
 {
 	char			**grid;
@@ -52,23 +68,9 @@ typedef struct s_maze
 	int				complexity;
 	int				room_count;
 	int				hidden_rooms;
+	int				room_total;
+	t_room			rooms[MAX_ROOMS];
 }	t_maze;
-
-# define MAX_ROOMS 96
-# define DUNGEON_THEMES 6
-
-typedef struct s_room
-{
-	int	x;
-	int	y;
-	int	w;
-	int	h;
-	int	cx;
-	int	cy;
-	int	theme;
-	int	hidden;
-	int	shape;
-}	t_room;
 
 typedef struct s_dungeon
 {
@@ -85,6 +87,7 @@ int		dungeon_generate(t_maze *map);
 void	dungeon_auto_size(t_maze *map);
 void	dungeon_place_rooms(t_dungeon *d);
 void	dungeon_apply_themes(t_dungeon *d);
+void	dungeon_store_rooms(t_dungeon *d);
 void	dungeon_connect(t_dungeon *d);
 void	dungeon_place_exit(t_dungeon *d);
 char	**alloc_grid(int width, int height);

@@ -15,6 +15,7 @@ int	ft_init_engine(t_engine *engine)
 {
 	if (SDL_Init(SDL_INIT_VIDEO) < 0)
 		return (0);
+	SDL_LogSetPriority(SDL_LOG_CATEGORY_APPLICATION, SDL_LOG_PRIORITY_WARN);
 	engine->pwindow = SDL_CreateWindow("Raycaster", SDL_WINDOWPOS_CENTERED,
 			SDL_WINDOWPOS_CENTERED, WINDOW_WIDTH, WINDOW_HEIGHT,
 			SDL_WINDOW_SHOWN);
@@ -25,7 +26,7 @@ int	ft_init_engine(t_engine *engine)
 	if (!engine->prenderer)
 		return (0);
 	engine->screen_texture = SDL_CreateTexture(engine->prenderer,
-			SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_STREAMING,
+			SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
 			RENDER_WIDTH, RENDER_HEIGHT);
 	if (!engine->screen_texture)
 		return (0);
@@ -51,7 +52,7 @@ void	ft_free_textures(t_engine *engine)
 	ft_free_array(engine->floors, THEME_COUNT);
 	ft_free_array(engine->ceilings, THEME_COUNT);
 	ft_free_array(engine->sprites, SPR_COUNT);
-	ft_free_array(engine->weapon, WEAPON_COUNT * 2);
+	ft_free_array(engine->weapon, WEAPON_COUNT * WEAPON_FRAMES);
 }
 
 void	ft_destroy_engine(t_engine *engine)

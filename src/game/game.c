@@ -38,9 +38,10 @@ int	ft_init_game(t_engine *engine, int argc, char **argv)
 	if (!ft_generate_textures(engine))
 		return (0);
 	ft_spawn_sprites(engine);
+	ft_init_mode(engine);
 	ft_menu_init(engine);
 	engine->theme = 0;
-	engine->force_theme = 1;
+	engine->force_theme = 0;
 	engine->current_weapon = WEAPON_PISTOL;
 	engine->show_minimap = 1;
 	engine->mouse_look = 1;

@@ -15,8 +15,7 @@ static double	ft_sprite_scale(t_sprite *s)
 {
 	if (s->type == SPR_BARREL)
 		return (0.72);
-	if (s->type == SPR_HEALTH || s->type == SPR_AMMO
-		|| s->type == SPR_ARMOR)
+	if (ft_is_pickup_type(s->type))
 		return (0.38);
 	if (s->type == SPR_EXIT)
 		return (1.15);

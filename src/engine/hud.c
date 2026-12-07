@@ -27,8 +27,9 @@ static void	ft_hud_bar(t_engine *engine, t_rect box, int value, uint32_t color)
 
 static void	ft_hud_stats(t_engine *engine)
 {
-	char	buf[64];
-	t_text	style;
+	char				buf[64];
+	const t_weapon_stat	*w;
+	t_text				style;
 
 	style.scale = 2;
 	style.color = 0xFFE8E8E8;
@@ -40,16 +41,13 @@ static void	ft_hud_stats(t_engine *engine)
 	snprintf(buf, sizeof(buf), "ARMOR %d", engine->player.armor);
 	ft_draw_text(engine, buf, style);
 	style.y += 18;
-	snprintf(buf, sizeof(buf), "AMMO %d", engine->player.ammo);
+	w = ft_weapon_info(engine->current_weapon);
+	snprintf(buf, sizeof(buf), "%s %d", w->ammo_name,
+		engine->player.ammo[engine->current_weapon]);
 	ft_draw_text(engine, buf, style);
 	style.y += 18;
 	snprintf(buf, sizeof(buf), "SCORE %d", engine->player.score);
 	ft_draw_text(engine, buf, style);
-	style.x = RENDER_WIDTH - 200;
-	style.y = 8;
-	ft_draw_text(engine, ft_theme_name(engine->theme), style);
-	style.y += 18;
-	ft_draw_text(engine, ft_weapon_name(engine->current_weapon), style);
 }
 
 static void	ft_hud_message(t_engine *engine)
@@ -80,12 +78,14 @@ int	ft_text_width(const char *text, int scale)
 void	ft_render_hud(t_engine *engine)
 {
 	ft_hud_stats(engine);
+	ft_hud_info(engine);
 	ft_hud_bar(engine, ft_rect(12, 100, 140, 8),
-		engine->player.health, 0xFF40E060);
+		engine->player.health * 100 / ft_skill_max_health(engine), 0xFF40E060);
 	ft_hud_bar(engine, ft_rect(12, 112, 140, 8),
 		engine->player.armor, 0xFF4080E0);
 	ft_hud_bar(engine, ft_rect(12, 124, 140, 8),
-		engine->player.ammo * 100 / 200, 0xFFE0C040);
+		engine->player.ammo[engine->current_weapon] * 100
+		/ ft_weapon_info(engine->current_weapon)->max_ammo, 0xFFE0C040);
 	ft_fill_rect(engine, ft_rect(RENDER_WIDTH / 2 - 6,
 			RENDER_HEIGHT / 2 - 1, 12, 2), 0xFFFFFFFF);
 	ft_fill_rect(engine, ft_rect(RENDER_WIDTH / 2 - 1,

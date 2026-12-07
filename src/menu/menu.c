@@ -24,6 +24,7 @@ void	ft_menu_init(t_engine *engine)
 	engine->menu.room_tex = engine->map->room_textures;
 	engine->menu.seed = (int)engine->map->seed;
 	engine->menu.seed_set = engine->map->has_seed;
+	engine->menu.mode = engine->game_mode;
 }
 
 void	ft_menu_open(t_engine *engine)

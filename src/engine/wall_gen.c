@@ -39,7 +39,9 @@ static void	ft_tint_walls(t_engine *engine)
 	i = 0;
 	while (i < WALL_TEXTURE_COUNT)
 	{
-		ft_tint_texture(&engine->walls[i], i / WALL_VARIANTS);
+		ft_tint_texture(&engine->walls[i], i / WALL_VARIANTS,
+			i % WALL_VARIANTS);
+		ft_weather_texture(&engine->walls[i], i * 37 + 5);
 		i++;
 	}
 }
@@ -68,6 +70,15 @@ static void	ft_fill_walls_b(t_engine *engine)
 	ft_gen_industrial(&engine->walls[15], 41);
 	ft_gen_industrial(&engine->walls[16], 71);
 	ft_gen_industrial(&engine->walls[17], 101);
+	ft_gen_hospital(&engine->walls[18], 43);
+	ft_gen_hospital(&engine->walls[19], 83);
+	ft_gen_hospital(&engine->walls[20], 127);
+	ft_gen_subway(&engine->walls[21], 47);
+	ft_gen_subway(&engine->walls[22], 89);
+	ft_gen_subway(&engine->walls[23], 131);
+	ft_gen_hotel(&engine->walls[24], 53);
+	ft_gen_hotel(&engine->walls[25], 97);
+	ft_gen_hotel(&engine->walls[26], 137);
 }
 
 int	ft_generate_walls(t_engine *engine)

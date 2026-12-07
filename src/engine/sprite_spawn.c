@@ -47,7 +47,7 @@ void	ft_add_sprite(t_engine *engine, int type, int cx, int cy)
 	s->phase = (rand() % 628) / 100.0;
 	s->attack_cd = 0.0;
 	s->hurt_timer = 0.0;
-	if (type == SPR_HEALTH || type == SPR_AMMO || type == SPR_ARMOR)
+	if (ft_is_pickup_type(type))
 		s->value = 25;
 	engine->sprite_count++;
 }
@@ -71,6 +71,10 @@ static void	ft_spawn_pick(t_engine *e, int x, int y, int *enemies)
 	else if (roll < 16)
 		ft_add_sprite(e, SPR_AMMO, x, y);
 	else if (roll < 18)
+		ft_add_sprite(e, SPR_SHELLS, x, y);
+	else if (roll < 20)
+		ft_add_sprite(e, SPR_SMG_AMMO, x, y);
+	else if (roll < 22)
 		ft_add_sprite(e, SPR_ARMOR, x, y);
 }
 

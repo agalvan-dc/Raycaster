@@ -37,6 +37,7 @@ built from scratch with the 42 Norminette breathing down its neck.*
 - [Raycasting, Step by Step](#raycasting-step-by-step)
 - [Rendering Pipeline](#rendering-pipeline)
 - [Game Flow](#game-flow)
+- [Game Modes](#game-modes)
 - [Project Architecture](#project-architecture)
 - [Norminette & Build Constraints](#norminette--build-constraints)
 - [Testing & Reproducibility](#testing--reproducibility)
@@ -61,7 +62,11 @@ Everything else is built on top of that single idea:
 - a **seeded dungeon generator** with rooms, corridors, hidden chambers and per-room
   wall themes;
 - a small gameplay layer with three enemy types, three weapons, pickups, a minimap,
-  a paused configuration menu and a win state.
+  a paused configuration menu, four game modes and a win state;
+- a **debug overlay** that reveals room boxes, hidden chambers, entity positions and
+  live dungeon statistics;
+- a **realism pass** that adds multiscale grain, vertical ambient occlusion on walls and
+  a soft vignette to every procedural texture and every frame.
 
 The project is written in C with SDL2 for window creation, input and presentation. The
 rendering target is an internal `640x360` RGBA texture that is scaled to a `1280x720`
@@ -79,19 +84,23 @@ window, which keeps the raycasting cost low while still looking sharp.
 | **Raycasting** | One DDA ray per screen column, perpendicular distance, textured wall strips |
 | **Camera** | Direction + camera-plane vectors, mouse look, pitch via horizon offset, head bob and screen shake |
 | **Floor / ceiling** | Full per-row floor and ceiling casting with distance shading |
-| **Textures** | 18 procedural wall textures (6 themes x 3 variants), 6 floors, 6 ceilings, optional `stone.bmp` |
-| **Themes** | `F1`–`F6`: BACKROOMS, OFFICE, POOL, GARAGE, MALL, INDUSTRIAL |
-| **Theme palette** | Global colour tinting plus a per-theme ambient light layer on every frame |
+| **Textures** | 27 procedural wall textures (9 themes x 3 variants), 9 floors, 9 ceilings, optional `stone.bmp` |
+| **Themes** | `F1`–`F6` and `F8`–`F10`: BACKROOMS, OFFICE, POOL, GARAGE, MALL, INDUSTRIAL, HOSPITAL, SUBWAY, HOTEL |
+| **Theme palette** | Nine hue families (yellow, blue, cyan, slate, jade, amber, green, indigo, violet), three graded variants each, plus a per-theme ambient light layer |
+| **Game modes** | EXPLORE, CAMPAIGN (multi-level), KILL ALL and DEBUG, cycled with `F7` or chosen in the menu |
+| **Debug overlay** | Room boxes, hidden rooms in magenta, enemy and exit markers, map statistics panel |
+| **Realism** | Multiscale grain, vertical wall ambient occlusion and a screen vignette |
 | **Per-room textures** | Each room stores a theme in `texmap`; `G` switches between global and room walls |
 | **Sprites** | Billboarding with depth test, transparency, distance shading and per-type scale |
 | **Enemies** | Three stat-driven types: LURKER, SMILER and BRUTE |
-| **Weapons** | Pistol, shotgun and SMG with their own damage, spread, pellets, fire rate and range |
-| **Menu** | Paused in-game menu to resume, load map presets, edit generation options and pick a weapon |
-| **Entities** | Barrels, lamps, health, ammo, armor, enemies, exit portal |
-| **Combat** | Hitscan shooting, enemy chase + melee, armor absorption, score, ammo |
+| **Weapons** | Pistol, shotgun and SMG with four-frame recoil animations, separate ammo pools and pickups |
+| **Skills** | XP, levels, skill points and a 9-node passive tree in the pause menu |
+| **Menu** | Paused in-game menu to resume, load presets, edit generation options, pick a weapon and buy skills |
+| **Entities** | Barrels, lamps, health, three ammo types, armor, enemies, exit portal |
+| **Combat** | Hitscan shooting, enemy chase + melee, armor absorption, critical hits, score and XP |
 | **Dungeon** | Rooms of variable size and shape, L-corridors, hidden rooms, entry and exit |
 | **Seed** | Optional `Seed n` gives a fully reproducible dungeon |
-| **HUD** | HP / armor / ammo / score bars, active theme and weapon, messages, crosshair, minimap |
+| **HUD** | HP / armor / ammo / score bars, level, XP, points, active theme and weapon, messages, crosshair, minimap |
 | **Performance** | Low internal resolution, O(W) DDA, z-buffered sprites, capped frame delta |
 | **Quality** | `-Wall -Wextra -Werror`, 100% Norminette, no external assets required |
 
@@ -166,7 +175,7 @@ optional `--imperfect` flag. With no arguments it uses an internal default
 configuration: automatic map size, 14 rooms, complexity 2, 2 hidden rooms and
 per-room textures enabled.
 
-> **Note:** the six real-world themes are fully procedural, so no external assets are
+> **Note:** the nine real-world themes are fully procedural, so no external assets are
 > required. A legacy `stone.bmp` loader remains in the engine but is not part of the
 > default theme set.
 
@@ -185,9 +194,11 @@ per-room textures enabled.
 | Look around | Mouse movement (toggle with `Tab`) |
 | Shoot | `Space` |
 | Switch weapon | `1` pistol, `2` shotgun, `3` SMG |
+| Buy passives | Open the pause menu and choose **Skills** |
 | Restart after win / death | `R` |
 | Toggle minimap | `M` |
-| Change global theme | `F1` … `F6` |
+| Change global theme | `F1`–`F6`, `F8`–`F10` |
+| Cycle game mode | `F7` |
 | Toggle global / room walls | `G` |
 | Open / close pause menu | `Esc` |
 | Quit | close the window or use the menu |
@@ -210,7 +221,9 @@ they see the player, chase within 14 tiles and attack in melee range.
 | **Resume** | Closes the menu and returns to the game |
 | **Map Select** | Loads a themed preset (see below) or a fresh random dungeon |
 | **Configure** | Edits width, height, rooms, hidden rooms, complexity, theme, per-room walls and seed |
+| **Game Mode** | Selects EXPLORE, CAMPAIGN, KILL ALL or DEBUG and shows a one-line description |
 | **Weapons** | Selects the active weapon and shows its damage / pellet count |
+| **Skills** | Spends skill points on a 9-node passive tree; shows level, XP and available nodes |
 | **Quit** | Ends the program cleanly |
 
 ### Map presets
@@ -223,6 +236,9 @@ they see the player, chase within 14 tiles and attack in melee range.
 | PARKING | 49 x 31 | 18 | 2 | 2 | GARAGE |
 | MALL | 45 x 31 | 20 | 3 | 2 | MALL |
 | INDUSTRIAL | 51 x 33 | 18 | 3 | 3 | INDUSTRIAL |
+| HOSPITAL | 39 x 29 | 15 | 2 | 2 | HOSPITAL |
+| SUBWAY | 47 x 31 | 17 | 3 | 2 | SUBWAY |
+| HOTEL | 43 x 33 | 16 | 2 | 3 | HOTEL |
 | RANDOM | automatic | automatic | 2 | 2 | BACKROOMS |
 
 ---
@@ -383,9 +399,11 @@ if (!engine->force_theme && engine->map->room_textures && engine->map->texmap)
 ```
 
 Walls between two rooms keep the theme of whichever room painted the border last.
-`F1`–`F6` set the global theme and force it on every wall; `G` toggles between that
-global look and the per-room themes. Floors and ceilings always follow the global
-`engine->theme`, and each theme also applies a colour tint and an ambient light layer.
+By default the engine uses these **per-room themes**, so a run mixes yellows, blues,
+cyans, slates, sages, oranges, greens, indigos and violets. `F1`–`F6` and `F8`–`F10`
+lock a single global theme on every wall; `G` toggles between that global look and the
+mixed per-room palette. Floors and ceilings follow the global `engine->theme`, and each
+theme also applies a colour tint and an ambient light layer.
 
 ---
 
@@ -393,23 +411,30 @@ global look and the per-room themes. Floors and ceilings always follow the globa
 
 ### Themes
 
-Six global themes drive wall, floor and ceiling tinting as well as the per-frame
-ambient colour. They are selected with `F1`–`F6`, from the **Configure** menu page or
-by loading a map preset.
+Nine global themes drive wall, floor and ceiling tinting as well as the per-frame
+ambient colour. They are selected with `F1`–`F6` and `F8`–`F10`, from the
+**Configure** menu page or by loading a map preset.
 
 | Key | Theme | Look |
 | --- | --- | --- |
 | `F1` | BACKROOMS | Yellow wallpaper, damp carpet, buzzing fluorescent haze |
 | `F2` | OFFICE | Cold grey panels, drop-ceiling tiles, blue-white light |
 | `F3` | POOL | Cyan tiles and water, bright humid atmosphere |
-| `F4` | GARAGE | Stained concrete, oil marks, warm sodium light |
-| `F5` | MALL | Polished checkerboard floors, warm shop lighting |
+| `F4` | GARAGE | Stained concrete, oil marks, cold steel and slate shadows |
+| `F5` | MALL | Polished stone, jade-teal accents, soft shop lighting |
 | `F6` | INDUSTRIAL | Rusted metal, riveted plates, orange furnace glow |
+| `F8` | HOSPITAL | Clinical green tiles, scuffed linoleum, sickly fluorescent light |
+| `F9` | SUBWAY | Dark tiled platforms, grime, cold tunnel blue and wet asphalt |
+| `F10` | HOTEL | Plum-violet wallpaper, brass trim, worn parquet floors |
 
-Each theme provides three wall variants and its own floor and ceiling textures. The
-generated pixels are tinted through a per-theme multiplier, and
-`ft_render_atmosphere()` adds a translucent colour wash so every area has a distinct
-mood.
+Each theme provides three wall variants and its own floor and ceiling textures. Every
+variant gets a different colour grade — warm amber, cool blue or mint green — so a
+single theme still spans several hues. The generated pixels are tinted through a
+per-theme multiplier, then passed through `ft_weather_texture()` — a multiscale noise
+and grain pass that breaks up flat colours and adds dirt, scuffs and damp patches. Wall
+rendering also applies a vertical ambient occlusion gradient, and
+`ft_render_atmosphere()` adds a translucent colour wash plus a soft vignette so every
+area has a distinct, less "video-game" mood.
 
 ### Enemies
 
@@ -425,16 +450,56 @@ and score. Spawns are weighted: roughly 55% Lurkers, 30% Smilers and 15% Brutes.
 
 ### Weapons
 
-| Weapon | Key | Damage | Pellets | Spread | Cooldown | Range | Ammo |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| PISTOL | `1` | 32 | 1 | 0.006 | 0.30 s | 14 | 1 |
-| SHOTGUN | `2` | 16 | 6 | 0.110 | 0.85 s | 8 | 1 |
-| SMG | `3` | 11 | 1 | 0.030 | 0.09 s | 11 | 1 |
+| Weapon | Key | Damage | Pellets | Spread | Cooldown | Range | Ammo type | Max reserve |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PISTOL | `1` | 32 | 1 | 0.006 | 0.30 s | 14 | BULLETS | 160 |
+| SHOTGUN | `2` | 16 | 6 | 0.110 | 0.85 s | 8 | SHELLS | 60 |
+| SMG | `3` | 11 | 1 | 0.030 | 0.09 s | 11 | 9MM | 240 |
 
 Weapons are hitscan: each pellet searches for the closest enemy inside a forward cone
 with a clear line of sight. The shotgun trades range for six pellets, while the SMG
 fires quickly for lower damage per shot. The current weapon is shown in the HUD and can
 be changed with `1`–`3` or from the **Weapons** menu page.
+
+Each weapon owns an independent reserve and draws from its own pickups. A shot plays a
+four-frame recoil animation: idle, large muzzle flash, small flash and settle. The
+animation duration scales with the weapon cooldown, so the SMG snaps while the shotgun
+kicks slowly. Running dry shows an `OUT OF <AMMO>` message instead of firing.
+
+### Skills and progression
+
+Every enemy killed grants XP equal to its score. When the XP bar reaches the threshold
+for the current level, the player levels up, gains one skill point and the excess XP is
+carried over. The **Skills** page spends those points on a data-driven passive tree with
+three branches: vitality, offense and mobility.
+
+```mermaid
+flowchart LR
+    A["Kill enemy"] --> B["Gain XP"]
+    B --> C{"XP >= threshold?"}
+    C -->|No| A
+    C -->|Yes| D["Level up<br/>+1 skill point"]
+    D --> E["Open SKILLS page"]
+    E --> F["Buy a node"]
+    F --> G["Apply passive<br/>damage / HP / speed / pickup"]
+    G --> A
+```
+
+| Node | Cost | Prerequisite | Effect |
+| --- | --- | --- | --- |
+| TOUGHNESS | 1 | — | +25 maximum HP |
+| THICK SKIN | 1 | TOUGHNESS | 10% incoming damage reduction |
+| REGENERATION | 2 | THICK SKIN | Slowly restores health |
+| MARKSMAN | 1 | — | +15% weapon damage |
+| QUICK HANDS | 1 | MARKSMAN | +15% fire rate |
+| EXECUTIONER | 2 | QUICK HANDS | 15% chance to deal double damage |
+| LIGHT FEET | 1 | — | +12% movement speed |
+| SCAVENGER | 1 | LIGHT FEET | +50% ammo per pickup |
+| MAGNET | 2 | SCAVENGER | Much larger pickup radius |
+
+The player starts with one point so the tree can be explored immediately. Level, XP,
+points and unlocked nodes are copied through `t_progress` whenever a campaign level is
+rebuilt, so progression survives the whole run. `R` starts a fresh run and clears it.
 
 ---
 
@@ -605,23 +670,26 @@ Frame order in `ft_render_frame()`:
 
 1. Lock the streaming texture and compute the horizon (pitch + bob + shake).
 2. Paint floor and ceiling.
-3. Cast one ray per column, write wall depth into `z_buffer`, draw wall strips.
+3. Cast one ray per column, write wall depth into `z_buffer`, draw wall strips with the
+   vertical ambient-occlusion gradient.
 4. Sort sprites by distance and draw them with z-testing.
-5. Draw the weapon with bob and muzzle flash.
-6. Draw HUD text, bars, crosshair, minimap and overlays.
-7. Unlock, clear, copy to the renderer and present.
+5. Apply the theme ambient wash and the screen vignette.
+6. Draw the weapon with bob and muzzle flash.
+7. Draw HUD text, bars and crosshair, then the debug overlay or the minimap.
+8. Draw the win / death overlay and, if open, the pause menu.
+9. Unlock, clear, copy to the renderer and present.
 
 The same order as a flowchart:
 
 ```mermaid
 flowchart LR
     A["Lock streaming texture<br/>compute horizon"] --> B["Floor & ceiling casting"]
-    B --> C["Wall DDA per column<br/>write z_buffer"]
+    B --> C["Wall DDA per column<br/>z_buffer + vertical AO"]
     C --> D["Sort sprites<br/>far to near"]
     D --> E["Sprite billboards<br/>z-test per column"]
-    E --> F["Theme ambient wash"]
+    E --> F["Theme ambient wash<br/>+ vignette"]
     F --> G["Weapon + muzzle flash"]
-    G --> H["HUD + minimap"]
+    G --> H["HUD + debug overlay<br/>or minimap"]
     H --> I["Win / death overlay"]
     I --> J["Pause menu panel<br/>if open"]
     J --> K["Unlock texture<br/>SDL_RenderPresent"]
@@ -647,7 +715,7 @@ flowchart TD
     F --> G
     G --> H["srand + maze_generator"]
     H --> I["ft_init_engine<br/>generate textures"]
-    I --> J["Spawn sprites<br/>init pause menu"]
+    I --> J["Spawn sprites<br/>init mode and pause menu"]
     J --> K["ft_game_loop"]
     K --> L["ft_handle_events"]
     L --> M{"Menu open?"}
@@ -670,19 +738,81 @@ flowchart TD
     MAIN --> RESUME["Resume"]
     MAIN --> MAPS["Map Select"]
     MAIN --> CONFIG["Configure"]
+    MAIN --> MODES["Game Mode"]
     MAIN --> WEAPONS["Weapons"]
+    MAIN --> SKILLS["Skills"]
     MAIN --> QUIT["Quit"]
     MAPS --> LOAD["Load preset<br/>rebuild dungeon"]
     CONFIG --> APPLY["Apply settings<br/>rebuild dungeon"]
+    MODES --> PICK["Choose mode"]
     LOAD --> G
     APPLY --> G
+    PICK --> G
     WEAPONS --> G
+    SKILLS --> BUY["Spend skill points"]
+    BUY --> G
     RESUME --> G
     QUIT --> EXIT(["Exit program"])
 ```
 
 `Esc` or `Backspace` returns from a sub-page to the main menu; from the main menu it
 closes the pause and resumes gameplay.
+
+---
+
+## Game Modes
+
+The current mode is shown in the top-right HUD and can be changed at any time with
+`F7` (cycles forward) or from **Game Mode** in the pause menu. The mode only changes
+progression rules; movement, combat and rendering are identical in all four.
+
+| Mode | Behaviour |
+| --- | --- |
+| **EXPLORE** | Free roam. Reaching `E` wins the run; no level chain is required. |
+| **CAMPAIGN** | Stepping on `E` generates the next level, keeps HP / armor / ammo / score / XP / skills and rotates the theme. |
+| **KILL ALL** | The exit stays sealed (`SEALED - N HOSTILES LEFT`) until every active enemy is dead. |
+| **DEBUG** | Replaces the minimap with a full overlay of room boxes, hidden rooms, enemies, the exit and live statistics. |
+
+### Campaign progression
+
+Campaign levels are derived from the run seed, so the whole chain is reproducible while
+still producing a different dungeon each level:
+
+```text
+campaign_seed  = map->seed
+next seed      = campaign_seed + level * 7919
+```
+
+`ft_next_level()` saves the player stats, frees the old grid and texture map, rebuilds
+the dungeon with the derived seed, respawns entities and restores the saved stats.
+
+```mermaid
+flowchart TD
+    A["Step on E"] --> B{"Mode?"}
+    B -->|EXPLORE| W["YOU ESCAPED"]
+    B -->|KILL ALL| C{"Enemies left?"}
+    C -->|Yes| S["SEALED<br/>N hostiles left"]
+    C -->|No| W
+    B -->|CAMPAIGN| D["Save progress<br/>HP / armor / ammo / score<br/>XP / level / points / skills"]
+    D --> E["level++<br/>seed = campaign_seed + level * 7919"]
+    E --> F["Rebuild dungeon<br/>respawn sprites"]
+    F --> G["Restore progress<br/>rotate theme"]
+    G --> H["LEVEL N message"]
+    H --> A
+    B -->|DEBUG| W
+```
+
+The `on_exit` flag debounces the trigger so a single step on `E` cannot fire the
+transition twice before the player leaves the tile.
+
+### Debug overlay
+
+The debug mode is intentionally dense and is meant for map authoring and QA:
+
+- every room box is filled with its theme accent; **hidden rooms are magenta**;
+- enemy positions are red squares, the exit portal is green and the player is orange;
+- a translucent panel lists map size, room count, hidden-room count, remaining hostiles,
+  total kills, mode, level and current theme.
 
 ---
 
@@ -699,7 +829,9 @@ closes the pause and resumes gameplay.
 ├── src/
 │   ├── libft/                 local C library (strings, split, printf, GNL...)
 │   ├── game/
-│   │   └── game.c             init, map loading, mode, cleanup
+│   │   ├── game.c             init, map loading, cleanup
+│   │   ├── mode.c             mode helpers, enemy count, init, cycle
+│   │   └── level.c            campaign transition, level regeneration
 │   ├── parsing/
 │   │   ├── parsing.c          config reader, comments, validation
 │   │   ├── parsing_keys.c     geometry and dungeon keys
@@ -718,7 +850,8 @@ closes the pause and resumes gameplay.
 │   │   ├── menu_action.c      page actions and weapon selection
 │   │   ├── menu_config.c      configure page rendering
 │   │   ├── menu_map.c         map presets and regeneration
-│   │   ├── menu_pages.c       main, map and weapon pages
+│   │   ├── menu_mode.c        game mode selection action
+│   │   ├── menu_pages.c       main, map, mode and weapon pages
 │   │   ├── menu_render.c      panel, title and item drawing
 │   │   ├── menu_seed.c        non-reproducible regeneration seed
 │   │   └── presets.h          preset table definition
@@ -740,17 +873,20 @@ closes the pause and resumes gameplay.
 │       ├── raycast.c          wall tests, collision, cell queries
 │       ├── render_frame.c     frame orchestration
 │       ├── render_floor.c     floor/ceiling casting
-│       ├── render_atmosphere.c per-theme ambient colour wash
-│       ├── render_walls.c     wall texture selection and columns
+│       ├── render_atmosphere.c per-theme wash and screen vignette
+│       ├── render_walls.c     wall texture selection, columns and AO
 │       ├── render_texture.c   textured blit with alpha
 │       ├── render_weapon.c    weapon bob and muzzle
 │       ├── sprite_*.c         spawn, sort, project, render, AI, combat, pickups
 │       ├── enemy_stats.c      enemy roster and type helpers
 │       ├── weapon_stats.c     weapon roster and helpers
-│       ├── texture*.c         procedural textures, BMP loader
+│       ├── texture*.c         procedural textures, weathering, BMP loader
 │       ├── floor_pixels2.c    carpet, pool, concrete, checker and metal pixels
-│       ├── wall_*.c           18 wall variants across six themes
+│       ├── floor_pixels3.c    linoleum, asphalt and wood pixels
+│       ├── wall_*.c           27 wall variants across nine themes
 │       ├── hud.c              stats, bars, messages, crosshair
+│       ├── hud_info.c         mode, level, hostiles, theme and weapon line
+│       ├── debug.c            room / entity overlay and statistics panel
 │       ├── minimap.c          top-down map and player marker
 │       ├── overlay.c          win/death screen and hurt flash
 │       └── font.c             5x5 bitmap font
@@ -768,7 +904,9 @@ closes the pause and resumes gameplay.
 | `t_ray` | Per-column DDA state, hit side, distance and draw range |
 | `t_sprite` | World position, type, health, cooldown, distance |
 | `t_enemy_stat` | Per-enemy health, damage, speed, reach, scale, cooldown and score |
-| `t_weapon_stat` | Per-weapon damage, pellets, spread, cooldown, range and ammo cost |
+| `t_weapon_stat` | Per-weapon damage, pellets, spread, cooldown, range, ammo cost and reserve limits |
+| `t_skill` | Passive node name, prerequisite, cost, effect type and value |
+| `t_progress` | Snapshot of stats, ammo, XP, level, points and unlocked skills across campaign levels |
 | `t_menu` | Pause state, active page, cursor and pending map/weapon settings |
 | `t_palette` | Per-theme colour multiplier, accent and ambient colour |
 | `t_texture` | Width, height and RGBA pixel buffer |
@@ -852,15 +990,21 @@ deterministic for a fixed seed and a fixed option set.
 
 - Movement into every wall direction; collision sliding should not stick.
 - Mouse look on/off with `Tab`.
-- `F1`–`F6` switch the global theme (walls, floors, ceilings and ambient colour);
-  `G` toggles between global walls and per-room themes when `RoomTextures 1`.
+- `F1`–`F6` and `F8`–`F10` switch the global theme (walls, floors, ceilings and ambient
+  colour); `G` toggles between global walls and per-room themes when `RoomTextures 1`.
 - `Esc` opens the pause menu; movement stops while it is open and resumes on close.
-- **Map Select** loads each preset and a fresh **RANDOM** dungeon.
+- **Map Select** loads each preset (including HOSPITAL, SUBWAY and HOTEL) and a fresh
+  **RANDOM** dungeon.
 - **Configure** edits size, rooms, hidden rooms, complexity, theme, room walls and seed.
-- `1`–`3` switch between pistol, shotgun and SMG; the HUD and muzzle flash update.
+- **Game Mode** and `F7` switch between EXPLORE, CAMPAIGN, KILL ALL and DEBUG.
+- In **CAMPAIGN**, stepping on `E` builds the next level and keeps the player stats.
+- In **KILL ALL**, the exit reports the remaining hostiles until all enemies are dead.
+- In **DEBUG**, hidden rooms are magenta and enemies / exit / player are marked.
+- `1`–`3` switch between pistol, shotgun and SMG; the HUD, ammo name and recoil animation update.
 - `M` toggles the minimap; the orange marker matches the player position.
-- `Space` consumes ammo and can kill an enemy only with line of sight.
-- Pickups update HP/armor/ammo and score.
+- `Space` consumes the current weapon's ammo and can kill an enemy only with line of sight.
+- Kills grant XP; level-ups grant skill points that can be spent on the **Skills** page.
+- Bullets, shells and 9mm pickups refill their own weapon pool and score.
 - Walking onto `E` shows `YOU ESCAPED`; enemy death shows `YOU DIED`.
 - `R` restarts after either end state.
 

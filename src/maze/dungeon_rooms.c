@@ -49,7 +49,7 @@ static void	room_random(t_dungeon *d, t_room *r)
 	r->y = 1 + rand() % (d->map->height - r->h - 2);
 	r->cx = r->x + r->w / 2;
 	r->cy = r->y + r->h / 2;
-	r->theme = rand() % DUNGEON_THEMES;
+	r->theme = d->count % DUNGEON_THEMES;
 	r->shape = rand() % 3;
 	r->hidden = 0;
 }
@@ -106,4 +106,5 @@ void	dungeon_place_rooms(t_dungeon *d)
 		tries++;
 	}
 	dungeon_apply_themes(d);
+	dungeon_store_rooms(d);
 }

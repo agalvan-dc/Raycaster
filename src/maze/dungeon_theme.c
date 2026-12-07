@@ -46,3 +46,16 @@ void	dungeon_apply_themes(t_dungeon *d)
 		i++;
 	}
 }
+
+void	dungeon_store_rooms(t_dungeon *d)
+{
+	int	i;
+
+	d->map->room_total = d->count;
+	i = 0;
+	while (i < d->count)
+	{
+		d->map->rooms[i] = d->rooms[i];
+		i++;
+	}
+}

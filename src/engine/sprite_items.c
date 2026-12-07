@@ -36,6 +36,38 @@ void	ft_gen_ammo(t_texture *tex)
 	}
 }
 
+void	ft_gen_shells(t_texture *tex)
+{
+	int	i;
+
+	i = 0;
+	while (i < 3)
+	{
+		ft_tex_rect(tex, ft_rect(20 + i * 8, 22, 6, 24),
+			ft_rgb(168, 44, 38));
+		ft_tex_rect(tex, ft_rect(20 + i * 8, 22, 6, 4),
+			ft_rgb(220, 90, 70));
+		ft_tex_rect(tex, ft_rect(20 + i * 8, 40, 6, 6),
+			ft_rgb(196, 160, 70));
+		i++;
+	}
+}
+
+void	ft_gen_smg_ammo(t_texture *tex)
+{
+	int	i;
+
+	ft_tex_rect(tex, ft_rect(20, 22, 24, 24), ft_rgb(56, 62, 48));
+	ft_tex_rect(tex, ft_rect(20, 22, 24, 3), ft_rgb(98, 108, 84));
+	i = 0;
+	while (i < 5)
+	{
+		ft_tex_rect(tex, ft_rect(23 + i * 4, 27, 3, 14),
+			ft_rgb(210, 180, 70));
+		i++;
+	}
+}
+
 void	ft_gen_armor(t_texture *tex)
 {
 	ft_tex_rect(tex, ft_rect(20, 18, 24, 22), ft_rgb(52, 96, 180));

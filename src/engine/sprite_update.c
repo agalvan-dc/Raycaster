@@ -23,7 +23,7 @@ static void	ft_damage_player(t_engine *engine, int damage)
 			absorbed = engine->player.armor;
 		engine->player.armor -= absorbed;
 	}
-	engine->player.health -= damage - absorbed;
+	engine->player.health -= ft_skill_reduce_damage(engine, damage - absorbed);
 	engine->player.hurt_timer = 0.35;
 	engine->shake_timer = 0.18;
 	if (engine->player.health <= 0)
@@ -88,10 +88,9 @@ static void	ft_update_one(t_engine *engine, t_sprite *s, double dt)
 	dx = engine->player.pos_x - s->x;
 	dy = engine->player.pos_y - s->y;
 	d2 = dx * dx + dy * dy;
-	if (s->type == SPR_HEALTH || s->type == SPR_AMMO
-		|| s->type == SPR_ARMOR)
+	if (ft_is_pickup_type(s->type))
 	{
-		if (d2 < 0.36)
+		if (d2 < ft_skill_pickup_range(engine))
 			ft_apply_pickup(engine, s);
 	}
 	else if (ft_is_enemy_type(s->type))

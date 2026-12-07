@@ -28,6 +28,7 @@ void	ft_init_maze_struct(t_maze *map)
 	map->complexity = 2;
 	map->room_count = 0;
 	map->hidden_rooms = 2;
+	map->room_total = 0;
 }
 
 int	ft_map_config(t_maze *map)

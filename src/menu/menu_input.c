@@ -19,7 +19,11 @@ static int	ft_menu_count(t_engine *engine)
 		return (8);
 	if (engine->menu.screen == MENU_WEAPONS)
 		return (WEAPON_COUNT);
-	return (5);
+	if (engine->menu.screen == MENU_SKILLS)
+		return (SKILL_COUNT);
+	if (engine->menu.screen == MENU_MODES)
+		return (MODE_COUNT);
+	return (7);
 }
 
 void	ft_menu_nav(t_engine *engine, int dir)

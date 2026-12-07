@@ -22,23 +22,25 @@ static void	ft_select_weapon(t_engine *engine, int weapon)
 
 static void	ft_game_key(t_engine *engine, int key)
 {
-	if (key >= SDLK_F1 && key <= SDLK_F6)
-	{
-		engine->theme = key - SDLK_F1;
-		engine->force_theme = 1;
-		snprintf(engine->message, sizeof(engine->message), "THEME %s",
-			ft_theme_name(engine->theme));
-		engine->message_timer = 1.3;
-	}
-	else if (key == SDLK_g)
+	if (ft_try_select_theme(engine, key))
+		return ;
+	if (key == SDLK_g)
 	{
 		engine->force_theme = !engine->force_theme;
 		snprintf(engine->message, sizeof(engine->message), "WALLS %s",
 			"GLOBAL/ROOM");
 		engine->message_timer = 1.1;
 	}
-	else if (key >= SDLK_1 && key <= SDLK_3)
+	else if (key >= SDLK_1 && key <= SDLK_8)
 		ft_select_weapon(engine, key - SDLK_1);
+	else if (key == SDLK_q)
+		ft_use_ability(engine, ABILITY_DASH);
+	else if (key == SDLK_e)
+		ft_use_ability(engine, ABILITY_SHOCK);
+	else if (key == SDLK_f)
+		ft_use_ability(engine, ABILITY_HEAL);
+	else if (key == SDLK_F5)
+		ft_save_game(engine);
 	else if (key == SDLK_m)
 		engine->show_minimap = !engine->show_minimap;
 	else if (key == SDLK_SPACE)
@@ -57,6 +59,11 @@ static void	ft_handle_key(t_engine *engine, int key)
 			ft_menu_close(engine);
 		else
 			ft_menu_open(engine);
+		return ;
+	}
+	if (key == SDLK_F7)
+	{
+		ft_cycle_mode(engine);
 		return ;
 	}
 	if (engine->menu.open)

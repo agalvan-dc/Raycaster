@@ -24,16 +24,17 @@ void	ft_menu_title(t_engine *engine, const char *text)
 
 static void	ft_menu_main(t_engine *engine)
 {
-	static const char	*items[5] = {
-		"RESUME", "MAP SELECT", "CONFIGURE", "WEAPONS", "QUIT"
+	static const char	*items[7] = {
+		"RESUME", "MAP SELECT", "CONFIGURE", "GAME MODE", "WEAPONS",
+		"SKILLS", "QUIT"
 	};
 	int					i;
 
 	ft_menu_title(engine, "MAIN MENU");
 	i = 0;
-	while (i < 5)
+	while (i < 7)
 	{
-		ft_menu_item(engine, items[i], 104 + i * 32,
+		ft_menu_item(engine, items[i], 96 + i * 30,
 			i == engine->menu.cursor);
 		i++;
 	}
@@ -47,7 +48,7 @@ static void	ft_menu_maps(t_engine *engine)
 	i = 0;
 	while (i < PRESET_COUNT)
 	{
-		ft_menu_item(engine, ft_preset_name(i), 82 + i * 28,
+		ft_menu_item(engine, ft_preset_name(i), 78 + i * 26,
 			i == engine->menu.cursor);
 		i++;
 	}
@@ -80,6 +81,10 @@ void	ft_menu_pages(t_engine *engine)
 		ft_menu_config(engine);
 	else if (engine->menu.screen == MENU_WEAPONS)
 		ft_menu_weapons(engine);
+	else if (engine->menu.screen == MENU_SKILLS)
+		ft_menu_skills(engine);
+	else if (engine->menu.screen == MENU_MODES)
+		ft_menu_modes(engine);
 	else
 		ft_menu_main(engine);
 }

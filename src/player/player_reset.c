@@ -15,8 +15,20 @@ void	ft_player_stats(t_player *player)
 {
 	player->health = 100;
 	player->armor = 0;
-	player->ammo = 60;
+	player->ammo[WEAPON_PISTOL] = 60;
+	player->ammo[WEAPON_SHOTGUN] = 12;
+	player->ammo[WEAPON_SMG] = 90;
+	player->ammo[WEAPON_RIFLE] = 40;
+	player->ammo[WEAPON_RAILGUN] = 15;
+	player->ammo[WEAPON_PLASMA] = 30;
+	player->ammo[WEAPON_FLAMER] = 100;
+	player->ammo[WEAPON_DOUBLE] = 8;
 	player->score = 0;
+	player->xp = 0;
+	player->level = 1;
+	player->points = 1;
+	player->skills = 0;
+	player->regen_timer = 0.0;
 	player->pitch = 0.0;
 	player->bob_phase = 0.0;
 	player->bob_amount = 0.0;

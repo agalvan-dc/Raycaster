@@ -30,6 +30,14 @@ static int	ft_horizon(t_engine *engine)
 	return (h);
 }
 
+static void	ft_present(t_engine *engine)
+{
+	SDL_UnlockTexture(engine->screen_texture);
+	SDL_RenderClear(engine->prenderer);
+	SDL_RenderCopy(engine->prenderer, engine->screen_texture, NULL, NULL);
+	SDL_RenderPresent(engine->prenderer);
+}
+
 void	ft_render_frame(t_engine *engine)
 {
 	void	*raw;
@@ -47,13 +55,9 @@ void	ft_render_frame(t_engine *engine)
 	ft_render_atmosphere(engine);
 	ft_render_weapon(engine);
 	ft_render_hud(engine);
-	if (engine->show_minimap)
-		ft_render_minimap(engine);
+	ft_render_map_layer(engine);
 	ft_render_overlay(engine);
 	if (engine->menu.open)
 		ft_menu_render(engine);
-	SDL_UnlockTexture(engine->screen_texture);
-	SDL_RenderClear(engine->prenderer);
-	SDL_RenderCopy(engine->prenderer, engine->screen_texture, NULL, NULL);
-	SDL_RenderPresent(engine->prenderer);
+	ft_present(engine);
 }
