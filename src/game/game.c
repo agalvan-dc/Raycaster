@@ -46,6 +46,7 @@ int	ft_init_game(t_engine *engine, int argc, char **argv)
 	engine->show_minimap = 1;
 	engine->mouse_look = 1;
 	engine->running = 1;
+	ft_try_load_campaign(engine, argc, argv);
 	return (1);
 }
 
@@ -57,7 +58,7 @@ int	ft_load_map(t_engine *engine, int argc, char **argv)
 	if (argc > 3)
 		return (0);
 	engine->map = &engine->map_data;
-	if (argc < 2)
+	if (argc < 2 || !ft_strncmp(argv[1], "--continue", 11))
 		ok = ft_default_map(engine->map);
 	else
 	{

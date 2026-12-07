@@ -21,9 +21,17 @@ static int	ft_menu_count(t_engine *engine)
 		return (WEAPON_COUNT);
 	if (engine->menu.screen == MENU_SKILLS)
 		return (SKILL_COUNT);
+	if (engine->menu.screen == MENU_LOADOUT)
+	{
+		if (engine->menu.loadout_tab == 0)
+			return (WEAPON_COUNT);
+		if (engine->menu.loadout_tab == 1)
+			return (SKILL_ABILITY_BASE);
+		return (ABILITY_COUNT);
+	}
 	if (engine->menu.screen == MENU_MODES)
 		return (MODE_COUNT);
-	return (7);
+	return (6);
 }
 
 void	ft_menu_nav(t_engine *engine, int dir)
@@ -51,9 +59,11 @@ void	ft_menu_key(t_engine *engine, int key)
 	else if (key == SDLK_RETURN || key == SDLK_KP_ENTER
 		|| key == SDLK_SPACE)
 		ft_menu_activate(engine);
-	else if (key == SDLK_ESCAPE || key == SDLK_BACKSPACE)
+	else if (key == SDLK_ESCAPE || key == SDLK_BACKSPACE
+		|| key == SDLK_TAB)
 	{
-		if (engine->menu.screen == MENU_MAIN)
+		if (engine->menu.screen == MENU_MAIN
+			|| engine->menu.screen == MENU_LOADOUT)
 			ft_menu_close(engine);
 		else
 		{

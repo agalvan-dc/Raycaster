@@ -50,6 +50,7 @@ void	ft_init_mode(t_engine *engine)
 	if (!engine->map->has_seed)
 		engine->campaign_seed = (int)(time(NULL) ^ getpid());
 	engine->enemies_total = ft_count_enemies(engine);
+	ft_objective_init(engine);
 }
 
 void	ft_cycle_mode(t_engine *engine)
@@ -60,6 +61,8 @@ void	ft_cycle_mode(t_engine *engine)
 	engine->game_mode = mode;
 	engine->level = 1;
 	engine->level_kills = 0;
+	engine->enemies_total = ft_count_enemies(engine);
+	ft_objective_init(engine);
 	snprintf(engine->message, sizeof(engine->message), "MODE %s",
 		ft_mode_name(mode));
 	engine->message_timer = 1.6;

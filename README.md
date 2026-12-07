@@ -61,8 +61,10 @@ Everything else is built on top of that single idea:
 - **procedural textures** generated at startup from noise functions, tinted per theme;
 - a **seeded dungeon generator** with rooms, corridors, hidden chambers and per-room
   wall themes;
-- a small gameplay layer with three enemy types, three weapons, pickups, a minimap,
-  a paused configuration menu, four game modes and a win state;
+- a gameplay layer with six enemy types, eight unlockable weapons, loot crates,
+  level objectives, three unlockable active abilities, a minimap, a paused
+  menu/loadout screen, four game modes, a passive+active skill tree, a persistent
+  campaign save and a win state;
 - a **debug overlay** that reveals room boxes, hidden chambers, entity positions and
   live dungeon statistics;
 - a **realism pass** that adds multiscale grain, vertical ambient occlusion on walls and
@@ -92,11 +94,13 @@ window, which keeps the raycasting cost low while still looking sharp.
 | **Realism** | Multiscale grain, vertical wall ambient occlusion and a screen vignette |
 | **Per-room textures** | Each room stores a theme in `texmap`; `G` switches between global and room walls |
 | **Sprites** | Billboarding with depth test, transparency, distance shading and per-type scale |
-| **Enemies** | Three stat-driven types: LURKER, SMILER and BRUTE |
-| **Weapons** | Pistol, shotgun and SMG with four-frame recoil animations, separate ammo pools and pickups |
-| **Skills** | XP, levels, skill points and a 9-node passive tree in the pause menu |
-| **Menu** | Paused in-game menu to resume, load presets, edit generation options, pick a weapon and buy skills |
-| **Entities** | Barrels, lamps, health, three ammo types, armor, enemies, exit portal |
+| **Enemies** | Six stat-driven types: LURKER, STALKER, SMILER, ranged SPITTER, BRUTE and SENTINEL |
+| **Weapons** | Eight unlockable guns with six-frame firing animations and lower/raise weapon switching |
+| **Abilities** | Dash `Q`, shockwave `E` and mend `F`, each unlocked through the active skill tree |
+| **Skills** | XP, levels, skill points and a 12-node passive+active tree |
+| **Saves** | Versioned binary campaign save (v2) with `F12`; reload with `F11` or `--continue` |
+| **Menu / Loadout** | Pause menu plus a TAB loadout screen for weapons, passives and actives |
+| **Entities** | Barrels, lamps, health, eight ammo types, armor, enemies, exit portal |
 | **Combat** | Hitscan shooting, enemy chase + melee, armor absorption, critical hits, score and XP |
 | **Dungeon** | Rooms of variable size and shape, L-corridors, hidden rooms, entry and exit |
 | **Seed** | Optional `Seed n` gives a fully reproducible dungeon |
@@ -168,6 +172,9 @@ The binary is produced at the repository root:
 
 # 4. More loops between rooms (imperfect maze)
 ./raycaster config_seed.txt --imperfect
+
+# 5. Resume the last saved campaign
+./raycaster --continue
 ```
 
 The program accepts at most two arguments: an optional configuration file and the
@@ -191,10 +198,15 @@ per-room textures enabled.
 | Strafe right | `D` |
 | Rotate left / right | `←` / `→` |
 | Run | `Left Shift` |
-| Look around | Mouse movement (toggle with `Tab`) |
+| Look around | Mouse movement (toggle with `V`) |
 | Shoot | `Space` |
-| Switch weapon | `1` pistol, `2` shotgun, `3` SMG |
-| Buy passives | Open the pause menu and choose **Skills** |
+| Switch weapon | `1`–`8` (locked weapons must be found in loot crates) |
+| Dash | `Q` (unlock in Loadout) |
+| Shockwave | `E` (unlock in Loadout) |
+| Mend | `F` (unlock in Loadout) |
+| Open loadout | `Tab` (weapons / passives / actives) |
+| Save campaign | `F12` |
+| Load campaign | `F11` |
 | Restart after win / death | `R` |
 | Toggle minimap | `M` |
 | Change global theme | `F1`–`F6`, `F8`–`F10` |
@@ -219,11 +231,10 @@ they see the player, chase within 14 tiles and attack in melee range.
 | Page | What it does |
 | --- | --- |
 | **Resume** | Closes the menu and returns to the game |
+| **Loadout** | Opens the WEAPONS / PASSIVES / ACTIVES tabs |
 | **Map Select** | Loads a themed preset (see below) or a fresh random dungeon |
 | **Configure** | Edits width, height, rooms, hidden rooms, complexity, theme, per-room walls and seed |
 | **Game Mode** | Selects EXPLORE, CAMPAIGN, KILL ALL or DEBUG and shows a one-line description |
-| **Weapons** | Selects the active weapon and shows its damage / pellet count |
-| **Skills** | Spends skill points on a 9-node passive tree; shows level, XP and available nodes |
 | **Quit** | Ends the program cleanly |
 
 ### Map presets
@@ -446,7 +457,17 @@ area has a distinct, less "video-game" mood.
 
 Enemies wander the map, wake up when they have line of sight within 14 tiles and chase
 the player. Each type has its own billboard sprite, speed, melee range, attack cooldown
-and score. Spawns are weighted: roughly 55% Lurkers, 30% Smilers and 15% Brutes.
+and score. Spawns are weighted across six types: Lurkers, Stalkers, Smilers, Spitters,
+Brutes and Sentinels.
+
+| Enemy | HP | Damage | Behavior |
+| --- | --- | --- | --- |
+| LURKER | 55 | 6 | Fast melee |
+| STALKER | 35 | 5 | Very fast melee ambusher |
+| SMILER | 90 | 9 | Medium melee |
+| SPITTER | 70 | 8 | Keeps distance and attacks at range |
+| BRUTE | 180 | 15 | Slow heavy melee |
+| SENTINEL | 240 | 18 | Durable elite melee |
 
 ### Weapons
 
@@ -455,16 +476,38 @@ and score. Spawns are weighted: roughly 55% Lurkers, 30% Smilers and 15% Brutes.
 | PISTOL | `1` | 32 | 1 | 0.006 | 0.30 s | 14 | BULLETS | 160 |
 | SHOTGUN | `2` | 16 | 6 | 0.110 | 0.85 s | 8 | SHELLS | 60 |
 | SMG | `3` | 11 | 1 | 0.030 | 0.09 s | 11 | 9MM | 240 |
+| RIFLE | `4` | 48 | 1 | 0.004 | 0.55 s | 20 | 5.56 | 120 |
+| RAILGUN | `5` | 120 | 1 | 0.000 | 1.20 s | 24 | CELLS | 60 |
+| PLASMA | `6` | 70 | 1 | 0.045 | 0.45 s | 16 | PLASMA | 100 |
+| FLAMER | `7` | 10 | 4 | 0.180 | 0.20 s | 6 | FUEL | 300 |
+| DOUBLE | `8` | 22 | 10 | 0.160 | 1.00 s | 7 | 12GA | 40 |
 
 Weapons are hitscan: each pellet searches for the closest enemy inside a forward cone
-with a clear line of sight. The shotgun trades range for six pellets, while the SMG
-fires quickly for lower damage per shot. The current weapon is shown in the HUD and can
-be changed with `1`–`3` or from the **Weapons** menu page.
+with a clear line of sight. The rifle is the accurate long-range pick, the railgun is a
+slow one-shot cannon, the plasma gun trades rate for damage, the flamer sprays four
+short-range pellets and the double barrel fires ten pellets in a wide cone. The pistol
+is available from the start; other weapons are unlocked by opening loot crates placed
+around the map. The current weapon is shown in the HUD and can be changed with `1`–`8`
+or from the **Loadout** screen.
 
-Each weapon owns an independent reserve and draws from its own pickups. A shot plays a
-four-frame recoil animation: idle, large muzzle flash, small flash and settle. The
+Each weapon owns an independent reserve and draws from its own pickups. Firing uses a
+six-frame recoil animation and switching weapons plays a lower/raise transition. The
 animation duration scales with the weapon cooldown, so the SMG snaps while the shotgun
 kicks slowly. Running dry shows an `OUT OF <AMMO>` message instead of firing.
+
+### Abilities
+
+Three active abilities sit on independent cooldowns and are unlocked from the Loadout
+active-ability tab (they cost skill points and require passive prerequisites):
+
+| Key | Ability | Cooldown | Unlock | Effect |
+| --- | --- | --- | --- | --- |
+| `Q` | DASH | 6 s | LIGHT FEET | Moves up to 3.5 tiles forward, stopping at walls |
+| `E` | SHOCKWAVE | 10 s | MARKSMAN | Hits every enemy within 5.5 tiles with 55 damage and line of sight |
+| `F` | MEND | 15 s | REGENERATION | Restores 35 HP, capped at the current maximum |
+
+The HUD lists each ability as `READY`, `LOCKED`, or with the remaining cooldown. Cooldowns
+keep ticking while the player moves and are cleared by `R`.
 
 ### Skills and progression
 
@@ -496,6 +539,9 @@ flowchart LR
 | LIGHT FEET | 1 | — | +12% movement speed |
 | SCAVENGER | 1 | LIGHT FEET | +50% ammo per pickup |
 | MAGNET | 2 | SCAVENGER | Much larger pickup radius |
+| DASH | 1 | LIGHT FEET | Unlocks active ability Q |
+| SHOCKWAVE | 1 | MARKSMAN | Unlocks active ability E |
+| MEND | 2 | REGENERATION | Unlocks active ability F |
 
 The player starts with one point so the tree can be explored immediately. Level, XP,
 points and unlocked nodes are copied through `t_progress` whenever a campaign level is
@@ -790,20 +836,38 @@ the dungeon with the derived seed, respawns entities and restores the saved stat
 flowchart TD
     A["Step on E"] --> B{"Mode?"}
     B -->|EXPLORE| W["YOU ESCAPED"]
-    B -->|KILL ALL| C{"Enemies left?"}
-    C -->|Yes| S["SEALED<br/>N hostiles left"]
-    C -->|No| W
-    B -->|CAMPAIGN| D["Save progress<br/>HP / armor / ammo / score<br/>XP / level / points / skills"]
+    B -->|KILL ALL| C{"Objective ready?"}
+    C -->|No| S["OBJECTIVE message"]
+    C -->|Yes| W
+    B -->|CAMPAIGN| O{"Objective ready?"}
+    O -->|No| S
+    O -->|Yes| I["Open Loadout intermission<br/>save campaign"]
+    I --> D["Close loadout"]
     D --> E["level++<br/>seed = campaign_seed + level * 7919"]
-    E --> F["Rebuild dungeon<br/>respawn sprites"]
+    E --> F["Rebuild dungeon<br/>respawn sprites/loot"]
     F --> G["Restore progress<br/>rotate theme"]
-    G --> H["LEVEL N message"]
+    G --> S2["Write campaign.sav"]
+    S2 --> H["LEVEL N message"]
     H --> A
     B -->|DEBUG| W
 ```
 
 The `on_exit` flag debounces the trigger so a single step on `E` cannot fire the
-transition twice before the player leaves the tile.
+transition twice before the player leaves the tile. Campaign/KILL ALL levels can also
+assign an objective (`HUNT` or `SCAVENGE`) that must be completed before the exit opens.
+
+### Campaign save file
+
+`F12` writes `campaign.sav` next to the binary and campaign transitions autosave.
+The save is a versioned binary (`SAVE_VERSION 2`) storing the map seed and generation
+options, engine/campaign level, active mode, weapon, theme, and the full `t_progress`
+snapshot (HP, armor, score, ammo per weapon, XP, level, skill points, unlocked skills,
+unlocked weapons bitmask, and objective state).
+
+- `F11` reloads the save in the running session.
+- `./raycaster --continue` rebuilds the saved level and restores the run at startup.
+- A missing or incompatible file is rejected by its magic and version fields, so a bad
+  save falls back to a normal run instead of corrupting the game.
 
 ### Debug overlay
 
@@ -831,7 +895,16 @@ The debug mode is intentionally dense and is meant for map authoring and QA:
 │   ├── game/
 │   │   ├── game.c             init, map loading, cleanup
 │   │   ├── mode.c             mode helpers, enemy count, init, cycle
-│   │   └── level.c            campaign transition, level regeneration
+│   │   ├── level.c            campaign transition, level regeneration
+│   │   ├── ability.c          ability table, cooldown helpers
+│   │   ├── ability_use.c      dash, shockwave and mend effects
+│   │   ├── ability_unlock.c   active-ability unlock checks and gating
+│   │   ├── weapon_unlock.c    weapon bitmask, unlock and switch animation
+│   │   ├── objective.c        HUNT/SCAVENGE/escape objectives and exit gate
+│   │   ├── intermission.c     loadout intermission between campaign levels
+│   │   ├── save.c             binary save/load and progress snapshot
+│   │   ├── save_fill.c        t_save field population
+│   │   └── save_map.c         map rebuild and state restore from a save
 │   ├── parsing/
 │   │   ├── parsing.c          config reader, comments, validation
 │   │   ├── parsing_keys.c     geometry and dungeon keys
@@ -841,7 +914,8 @@ The debug mode is intentionally dense and is meant for map authoring and QA:
 │   │   ├── player_reset.c     stats and restart
 │   │   └── player_update.c    movement, collision, bob, pickups
 │   ├── events/
-│   │   ├── event.c            keyboard, mouse, themes, weapons, menu routing
+│   │   ├── event.c            SDL event pump and menu routing
+│   │   ├── event_game.c       gameplay keys: themes, weapons, abilities, saves
 │   │   └── event_loop.c       fixed-step loop, pause handling and timers
 │   ├── menu/
 │   │   ├── menu.c             init, open/close/toggle
@@ -852,6 +926,8 @@ The debug mode is intentionally dense and is meant for map authoring and QA:
 │   │   ├── menu_map.c         map presets and regeneration
 │   │   ├── menu_mode.c        game mode selection action
 │   │   ├── menu_pages.c       main, map, mode and weapon pages
+│   │   ├── menu_loadout.c     loadout page, tabs and actions
+│   │   ├── menu_loadout_items.c weapon/passive/active tab contents
 │   │   ├── menu_render.c      panel, title and item drawing
 │   │   ├── menu_seed.c        non-reproducible regeneration seed
 │   │   └── presets.h          preset table definition
@@ -878,16 +954,25 @@ The debug mode is intentionally dense and is meant for map authoring and QA:
 │       ├── render_texture.c   textured blit with alpha
 │       ├── render_weapon.c    weapon bob and muzzle
 │       ├── sprite_*.c         spawn, sort, project, render, AI, combat, pickups
-│       ├── enemy_stats.c      enemy roster and type helpers
+│       ├── sprite_items2.c    ammo pickup textures for the four new calibers
+│       ├── sprite_weapon2.c   rifle, railgun, plasma, flamer and double barrel art
+│       ├── sprite_enemy2.c    stalker, spitter and sentinel art
+│       ├── sprite_crate.c     loot crate art
+│       ├── sprite_loot.c      crate placement, rewards and weapon unlocks
+│       ├── pickup_map.c       pickup type to weapon mapping and ammo roll table
+│       ├── enemy_stats.c      six-enemy roster, ranged range and type helpers
 │       ├── weapon_stats.c     weapon roster and helpers
 │       ├── texture*.c         procedural textures, weathering, BMP loader
 │       ├── floor_pixels2.c    carpet, pool, concrete, checker and metal pixels
 │       ├── floor_pixels3.c    linoleum, asphalt and wood pixels
 │       ├── wall_*.c           27 wall variants across nine themes
 │       ├── hud.c              stats, bars, messages, crosshair
+│       ├── hud_ability.c      ability names, readiness and cooldown timers
 │       ├── hud_info.c         mode, level, hostiles, theme and weapon line
+│       ├── hud_objective.c    HUNT/SCAVENGE objective progress text
 │       ├── debug.c            room / entity overlay and statistics panel
-│       ├── minimap.c          top-down map and player marker
+│       ├── minimap.c          viewport map panel and player marker
+│       ├── minimap_dots.c     enemy / loot / exit marker colours
 │       ├── overlay.c          win/death screen and hurt flash
 │       └── font.c             5x5 bitmap font
 ```
@@ -905,8 +990,10 @@ The debug mode is intentionally dense and is meant for map authoring and QA:
 | `t_sprite` | World position, type, health, cooldown, distance |
 | `t_enemy_stat` | Per-enemy health, damage, speed, reach, scale, cooldown and score |
 | `t_weapon_stat` | Per-weapon damage, pellets, spread, cooldown, range, ammo cost and reserve limits |
+| `t_ability_stat` | Ability name, cooldown, effect value and radius |
 | `t_skill` | Passive node name, prerequisite, cost, effect type and value |
 | `t_progress` | Snapshot of stats, ammo, XP, level, points and unlocked skills across campaign levels |
+| `t_save` | Serialised campaign: magic/version, seed, map options, mode, weapon, theme and a `t_progress` |
 | `t_menu` | Pause state, active page, cursor and pending map/weapon settings |
 | `t_palette` | Per-theme colour multiplier, accent and ambient colour |
 | `t_texture` | Width, height and RGBA pixel buffer |
@@ -989,10 +1076,13 @@ deterministic for a fixed seed and a fixed option set.
 ### What to test manually
 
 - Movement into every wall direction; collision sliding should not stick.
-- Mouse look on/off with `Tab`.
+- Mouse look on/off with `V`.
+- `Tab` opens the loadout screen (weapons / passives / actives) without going through ESC.
 - `F1`–`F6` and `F8`–`F10` switch the global theme (walls, floors, ceilings and ambient
   colour); `G` toggles between global walls and per-room themes when `RoomTextures 1`.
 - `Esc` opens the pause menu; movement stops while it is open and resumes on close.
+- Loot crates unlock weapons or refill ammo for already-owned weapons.
+- Objectives block the exit until complete; campaign exit opens an intermission loadout.
 - **Map Select** loads each preset (including HOSPITAL, SUBWAY and HOTEL) and a fresh
   **RANDOM** dungeon.
 - **Configure** edits size, rooms, hidden rooms, complexity, theme, room walls and seed.
@@ -1000,11 +1090,14 @@ deterministic for a fixed seed and a fixed option set.
 - In **CAMPAIGN**, stepping on `E` builds the next level and keeps the player stats.
 - In **KILL ALL**, the exit reports the remaining hostiles until all enemies are dead.
 - In **DEBUG**, hidden rooms are magenta and enemies / exit / player are marked.
-- `1`–`3` switch between pistol, shotgun and SMG; the HUD, ammo name and recoil animation update.
+- `1`–`8` switch unlocked weapons; locked slots show a locked message.
+- `Q`, `E` and `F` trigger unlocked abilities; the HUD shows `READY`, `LOCKED`, or cooldown.
 - `M` toggles the minimap; the orange marker matches the player position.
 - `Space` consumes the current weapon's ammo and can kill an enemy only with line of sight.
-- Kills grant XP; level-ups grant skill points that can be spent on the **Skills** page.
-- Bullets, shells and 9mm pickups refill their own weapon pool and score.
+- Kills grant XP and advance HUNT objectives; pickups advance SCAVENGE objectives.
+- Loot crates unlock weapons (or refill ammo) and are shown on the minimap.
+- `F12` writes `campaign.sav`; `F11` reloads it; `./raycaster --continue` resumes it.
+- In **CAMPAIGN**, the exit opens a loadout intermission before the next level autosaves.
 - Walking onto `E` shows `YOU ESCAPED`; enemy death shows `YOU DIED`.
 - `R` restarts after either end state.
 

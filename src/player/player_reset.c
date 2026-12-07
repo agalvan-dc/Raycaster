@@ -28,6 +28,7 @@ void	ft_player_stats(t_player *player)
 	player->level = 1;
 	player->points = 1;
 	player->skills = 0;
+	player->weapons = (1 << WEAPON_PISTOL);
 	player->regen_timer = 0.0;
 	player->pitch = 0.0;
 	player->bob_phase = 0.0;
@@ -37,12 +38,20 @@ void	ft_player_stats(t_player *player)
 
 void	ft_reset_game(t_engine *engine)
 {
+	int	i;
+
 	engine->won = 0;
 	engine->dead = 0;
 	engine->muzzle_timer = 0.0;
 	engine->shake_timer = 0.0;
 	engine->message_timer = 0.0;
 	engine->fire_cd = 0.0;
+	i = 0;
+	while (i < ABILITY_COUNT)
+	{
+		engine->ability_cd[i] = 0.0;
+		i++;
+	}
 	ft_init_player(&engine->player, engine->map_data);
 	ft_spawn_sprites(engine);
 }

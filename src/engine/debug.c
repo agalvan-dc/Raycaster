@@ -97,10 +97,12 @@ void	ft_render_debug(t_engine *engine)
 	int	oy;
 
 	s = 3;
+	if (engine->map->height * s > 240)
+		s = 2;
 	ox = RENDER_WIDTH - engine->map->width * s - 8;
 	if (ox < 8)
 		ox = 8;
-	oy = 40;
+	oy = 96;
 	ft_fill_rect_alpha(engine, ft_rect(ox - 2, oy - 2,
 			engine->map->width * s + 4, engine->map->height * s + 4),
 		0x00000000, 150);

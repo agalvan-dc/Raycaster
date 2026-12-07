@@ -17,12 +17,15 @@ void	ft_update_timers(t_engine *engine)
 		engine->muzzle_timer -= engine->dt;
 	if (engine->weapon_anim_timer > 0.0)
 		engine->weapon_anim_timer -= engine->dt;
+	if (engine->switch_timer > 0.0)
+		engine->switch_timer -= engine->dt;
 	if (engine->shake_timer > 0.0)
 		engine->shake_timer -= engine->dt;
 	if (engine->message_timer > 0.0)
 		engine->message_timer -= engine->dt;
 	if (engine->fire_cd > 0.0)
 		engine->fire_cd -= engine->dt;
+	ft_update_abilities(engine, engine->dt);
 	if (engine->dt > 0.0001)
 		engine->fps = engine->fps * 0.9 + (1.0 / engine->dt) * 0.1;
 }

@@ -37,7 +37,8 @@ static int	ft_dash(t_engine *engine)
 	return (moved);
 }
 
-static int	ft_shock_hit(t_engine *engine, t_sprite *s, t_ability_stat *a)
+static int	ft_shock_hit(t_engine *engine, t_sprite *s,
+		const t_ability_stat *a)
 {
 	t_seg	seg;
 
@@ -105,13 +106,8 @@ void	ft_use_ability(t_engine *engine, int ability)
 	if (engine->won || engine->dead)
 		return ;
 	a = ft_ability_info(ability);
-	if (!ft_ability_ready(engine, ability))
-	{
-		snprintf(engine->message, sizeof(engine->message), "%s %.1fS",
-			a->name, engine->ability_cd[ability]);
-		engine->message_timer = 0.9;
+	if (!ft_ability_can_use(engine, ability))
 		return ;
-	}
 	used = 1;
 	if (ability == ABILITY_DASH)
 		used = ft_dash(engine);

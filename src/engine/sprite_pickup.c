@@ -43,34 +43,26 @@ static void	ft_pickup_ammo(t_engine *engine, int weapon)
 
 int	ft_is_pickup_type(int type)
 {
-	if (type == SPR_HEALTH || type == SPR_AMMO
-		|| type == SPR_SHELLS || type == SPR_SMG_AMMO
-		|| type == SPR_ARMOR)
+	if (type == SPR_HEALTH || type == SPR_ARMOR || type == SPR_LOOTBOX)
 		return (1);
-	return (0);
+	return (ft_is_ammo_pickup(type));
 }
 
 void	ft_apply_pickup(t_engine *engine, t_sprite *s)
 {
 	int	weapon;
 
-	weapon = -1;
+	weapon = ft_pickup_weapon(s->type);
 	if (s->type == SPR_HEALTH)
 		ft_pickup_health(engine);
 	else if (s->type == SPR_ARMOR)
 		ft_pickup_armor(engine);
-	else
-	{
-		if (s->type == SPR_AMMO)
-			weapon = WEAPON_PISTOL;
-		else if (s->type == SPR_SHELLS)
-			weapon = WEAPON_SHOTGUN;
-		else if (s->type == SPR_SMG_AMMO)
-			weapon = WEAPON_SMG;
-		if (weapon >= 0)
-			ft_pickup_ammo(engine, weapon);
-	}
+	else if (s->type == SPR_LOOTBOX)
+		ft_loot_open(engine, s);
+	else if (weapon >= 0)
+		ft_pickup_ammo(engine, weapon);
 	engine->player.score += 25;
 	engine->message_timer = 1.6;
 	s->active = 0;
+	ft_objective_add(engine, 1);
 }

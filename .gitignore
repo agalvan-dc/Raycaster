@@ -1,0 +1,18 @@
+# Build artifacts
+*.o
+*.a
+raycaster
+
+# Runtime state
+campaign.sav
+*.sav
+
+# Editor / OS noise
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Python caches
+__pycache__/
+*.pyc

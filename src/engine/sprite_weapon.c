@@ -14,10 +14,14 @@
 int	ft_weapon_kick(int frame)
 {
 	if (frame == 1)
-		return (6);
+		return (8);
 	if (frame == 2)
-		return (3);
+		return (5);
 	if (frame == 3)
+		return (3);
+	if (frame == 4)
+		return (2);
+	if (frame == 5)
 		return (1);
 	return (0);
 }
@@ -105,6 +109,16 @@ void	ft_gen_weapon(t_texture *tex, int weapon, int frame)
 		ft_gen_shotgun(tex, frame);
 	else if (weapon == WEAPON_SMG)
 		ft_gen_smg(tex, frame);
+	else if (weapon == WEAPON_RIFLE)
+		ft_gen_rifle(tex, frame);
+	else if (weapon == WEAPON_RAILGUN)
+		ft_gen_railgun(tex, frame);
+	else if (weapon == WEAPON_PLASMA)
+		ft_gen_plasma(tex, frame);
+	else if (weapon == WEAPON_FLAMER)
+		ft_gen_flamer(tex, frame);
+	else if (weapon == WEAPON_DOUBLE)
+		ft_gen_double(tex, frame);
 	else
 		ft_gen_pistol(tex, frame);
 }

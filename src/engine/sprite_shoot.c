@@ -74,6 +74,7 @@ void	ft_damage_enemy(t_engine *engine, t_sprite *s, int damage)
 		ft_enemy_name(s->type), st->score);
 	engine->message_timer = 1.8;
 	ft_gain_xp(engine, st->score);
+	ft_objective_add(engine, 1);
 }
 
 static int	ft_ready_shot(t_engine *engine, const t_weapon_stat *w)
@@ -107,6 +108,8 @@ void	ft_shoot(t_engine *engine)
 	int					damage;
 
 	if (engine->won || engine->dead || engine->fire_cd > 0.0)
+		return ;
+	if (!ft_weapon_unlocked(engine, engine->current_weapon))
 		return ;
 	w = ft_weapon_info(engine->current_weapon);
 	if (!ft_ready_shot(engine, w))

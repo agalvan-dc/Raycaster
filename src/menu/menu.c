@@ -32,6 +32,7 @@ void	ft_menu_open(t_engine *engine)
 	engine->menu.open = 1;
 	engine->menu.screen = MENU_MAIN;
 	engine->menu.cursor = 0;
+	engine->menu.loadout_tab = 0;
 	SDL_SetRelativeMouseMode(SDL_FALSE);
 }
 
@@ -40,6 +41,8 @@ void	ft_menu_close(t_engine *engine)
 	engine->menu.open = 0;
 	engine->menu.screen = MENU_CLOSED;
 	SDL_SetRelativeMouseMode(SDL_TRUE);
+	if (engine->intermission)
+		ft_intermission_finish(engine);
 }
 
 void	ft_menu_toggle(t_engine *engine)

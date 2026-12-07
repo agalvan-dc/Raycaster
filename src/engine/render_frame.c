@@ -30,6 +30,14 @@ static int	ft_horizon(t_engine *engine)
 	return (h);
 }
 
+void	ft_render_map_layer(t_engine *engine)
+{
+	if (engine->game_mode == MODE_DEBUG)
+		ft_render_debug(engine);
+	else if (engine->show_minimap)
+		ft_render_minimap(engine);
+}
+
 static void	ft_present(t_engine *engine)
 {
 	SDL_UnlockTexture(engine->screen_texture);

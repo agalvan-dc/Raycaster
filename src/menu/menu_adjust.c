@@ -48,6 +48,16 @@ static void	ft_menu_adjust_config(t_engine *engine, int dir)
 
 void	ft_menu_adjust(t_engine *engine, int dir)
 {
+	if (engine->menu.screen == MENU_LOADOUT)
+	{
+		engine->menu.loadout_tab += dir;
+		if (engine->menu.loadout_tab < 0)
+			engine->menu.loadout_tab = 2;
+		if (engine->menu.loadout_tab > 2)
+			engine->menu.loadout_tab = 0;
+		engine->menu.cursor = 0;
+		return ;
+	}
 	if (engine->menu.screen != MENU_CONFIG)
 	{
 		ft_menu_nav(engine, dir);

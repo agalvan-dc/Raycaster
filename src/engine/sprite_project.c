@@ -15,6 +15,8 @@ static double	ft_sprite_scale(t_sprite *s)
 {
 	if (s->type == SPR_BARREL)
 		return (0.72);
+	if (s->type == SPR_LOOTBOX)
+		return (0.55);
 	if (ft_is_pickup_type(s->type))
 		return (0.38);
 	if (s->type == SPR_EXIT)

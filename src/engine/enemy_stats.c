@@ -12,9 +12,12 @@
 #include "raycaster.h"
 
 static t_enemy_stat	g_enemy[ENEMY_TYPE_COUNT] = {
-{"LURKER", 55, 6, 100, 1.35, 1.10, 1.00, 1.0},
-{"SMILER", 90, 9, 160, 0.95, 1.30, 1.05, 1.3},
-{"BRUTE", 180, 15, 260, 0.65, 1.55, 1.35, 1.8}
+{"LURKER", 55, 6, 100, 1.35, 1.10, 1.00, 1.0, 0.0},
+{"SMILER", 90, 9, 160, 0.95, 1.30, 1.05, 1.3, 0.0},
+{"BRUTE", 180, 15, 260, 0.65, 1.55, 1.35, 1.8, 0.0},
+{"STALKER", 35, 5, 120, 2.10, 0.90, 0.85, 0.7, 0.0},
+{"SPITTER", 70, 8, 180, 0.90, 1.00, 1.05, 1.6, 9.0},
+{"SENTINEL", 240, 18, 340, 0.55, 1.60, 1.45, 2.0, 0.0}
 };
 
 t_enemy_stat	*ft_enemy_info(int type)
@@ -39,7 +42,7 @@ const char	*ft_enemy_name(int type)
 
 int	ft_is_enemy_type(int type)
 {
-	return (type >= SPR_LURKER && type <= SPR_BRUTE);
+	return (type >= SPR_LURKER && type <= SPR_SENTINEL);
 }
 
 int	ft_pick_enemy(void)
@@ -47,9 +50,15 @@ int	ft_pick_enemy(void)
 	int	roll;
 
 	roll = rand() % 100;
-	if (roll < 55)
+	if (roll < 30)
 		return (SPR_LURKER);
-	if (roll < 85)
+	if (roll < 50)
+		return (SPR_STALKER);
+	if (roll < 70)
 		return (SPR_SMILER);
-	return (SPR_BRUTE);
+	if (roll < 84)
+		return (SPR_SPITTER);
+	if (roll < 94)
+		return (SPR_BRUTE);
+	return (SPR_SENTINEL);
 }

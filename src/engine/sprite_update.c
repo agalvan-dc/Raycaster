@@ -66,13 +66,15 @@ static void	ft_update_enemy(t_engine *engine, t_sprite *s, double dt)
 	seg.y1 = engine->player.pos_y;
 	if (!ft_line_of_sight(engine->map, seg))
 		return ;
-	if (c.dist > st->reach)
-		ft_enemy_move(engine, s, &c, dt);
-	else if (s->attack_cd <= 0.0)
+	if (c.dist > st->reach && (st->range <= 0.0 || c.dist > st->range))
 	{
-		ft_damage_player(engine, st->damage + rand() % 4);
-		s->attack_cd = st->cooldown;
+		ft_enemy_move(engine, s, &c, dt);
+		return ;
 	}
+	if (s->attack_cd > 0.0)
+		return ;
+	ft_damage_player(engine, st->damage + rand() % 4);
+	s->attack_cd = st->cooldown;
 }
 
 static void	ft_update_one(t_engine *engine, t_sprite *s, double dt)

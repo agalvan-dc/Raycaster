@@ -31,13 +31,20 @@
 # define WINDOW_HEIGHT 720
 # define TEX_SIZE 64
 # define MINIMAP_SCALE 3
+# define MINI_VIEW 44
+# define MINI_SIZE 140
 # define MAX_SPRITES 256
 # define THEME_COUNT 9
 # define WEAPON_COUNT 8
-# define WEAPON_FRAMES 4
+# define WEAPON_FRAMES 6
 # define ABILITY_COUNT 3
-# define SKILL_COUNT 9
-# define ENEMY_TYPE_COUNT 3
+# define SKILL_COUNT 12
+# define SKILL_ABILITY_BASE 9
+# define LOOT_BOXES 4
+# define SAVE_PATH "campaign.sav"
+# define SAVE_MAGIC 0x52415943u
+# define SAVE_VERSION 2
+# define ENEMY_TYPE_COUNT 6
 # define PRESET_COUNT 10
 # define WALL_VARIANTS 3
 # define WALL_TEXTURE_COUNT 27
@@ -66,6 +73,10 @@ typedef enum e_sprite_type
 	SPR_LURKER,
 	SPR_SMILER,
 	SPR_BRUTE,
+	SPR_STALKER,
+	SPR_SPITTER,
+	SPR_SENTINEL,
+	SPR_LOOTBOX,
 	SPR_EXIT,
 	SPR_COUNT
 }	t_sprite_type;
@@ -106,8 +117,17 @@ typedef enum e_menu_screen
 	MENU_CONFIG,
 	MENU_WEAPONS,
 	MENU_SKILLS,
+	MENU_LOADOUT,
 	MENU_MODES
 }	t_menu_screen;
+
+typedef enum e_obj
+{
+	OBJ_NONE,
+	OBJ_HUNT,
+	OBJ_SCAVENGE,
+	OBJ_COUNT
+}	t_obj;
 
 typedef enum e_skill_stat
 {
@@ -119,7 +139,8 @@ typedef enum e_skill_stat
 	SKILL_CRIT,
 	SKILL_SPEED,
 	SKILL_AMMO,
-	SKILL_MAGNET
+	SKILL_MAGNET,
+	SKILL_ACTIVE
 }	t_skill_stat;
 
 typedef struct s_skill
@@ -142,6 +163,7 @@ typedef struct s_enemy_stat
 	double		reach;
 	double		scale;
 	double		cooldown;
+	double		range;
 }	t_enemy_stat;
 
 typedef struct s_weapon_stat
@@ -182,6 +204,7 @@ typedef struct s_menu
 	int			seed;
 	int			seed_set;
 	int			mode;
+	int			loadout_tab;
 }	t_menu;
 
 typedef struct s_palette
@@ -219,6 +242,7 @@ typedef struct s_player
 	int		level;
 	int		points;
 	int		skills;
+	int		weapons;
 	double	regen_timer;
 }	t_player;
 
@@ -236,7 +260,32 @@ typedef struct s_progress
 	int	mode;
 	int	engine_level;
 	int	campaign_seed;
+	int	weapons;
+	int	objective;
+	int	obj_target;
+	int	obj_progress;
+	int	obj_done;
 }	t_progress;
+
+typedef struct s_save
+{
+	unsigned int	magic;
+	int				version;
+	unsigned int	seed;
+	int				campaign_seed;
+	int				engine_level;
+	int				mode;
+	int				weapon;
+	int				theme;
+	int				width;
+	int				height;
+	int				rooms;
+	int				hidden;
+	int				complexity;
+	int				room_textures;
+	int				is_perfect;
+	t_progress		progress;
+}	t_save;
 
 typedef struct s_sprite
 {
@@ -423,11 +472,14 @@ typedef struct s_engine
 	double			muzzle_timer;
 	double			weapon_anim_timer;
 	double			weapon_anim_time;
+	double			switch_timer;
+	double			switch_time;
 	double			shake_timer;
 	double			message_timer;
 	double			fire_cd;
 	double			ability_cd[ABILITY_COUNT];
 	char			message[64];
+	int				prev_weapon;
 	int				mouse_look;
 	int				game_mode;
 	int				level;
@@ -436,6 +488,11 @@ typedef struct s_engine
 	int				enemies_total;
 	int				campaign_seed;
 	int				on_exit;
+	int				intermission;
+	int				objective;
+	int				obj_target;
+	int				obj_progress;
+	int				obj_done;
 	t_menu			menu;
 }	t_engine;
 
@@ -451,7 +508,16 @@ void			ft_progress_capture(t_engine *engine, t_progress *p);
 void			ft_progress_restore(t_engine *engine, t_progress *p);
 void			ft_save_game(t_engine *engine);
 int				ft_load_game(t_engine *engine);
-int				ft_try_load_campaign(t_engine *engine, int argc);
+int				ft_try_load_campaign(t_engine *engine, int argc, char **argv);
+int				ft_apply_save_map(t_engine *engine, t_save *s);
+void			ft_apply_save_state(t_engine *engine, t_save *s);
+void			ft_save_fill(t_engine *engine, t_save *s);
+void			ft_objective_init(t_engine *engine);
+void			ft_objective_add(t_engine *engine, int amount);
+int				ft_objective_ready(t_engine *engine);
+void			ft_objective_text(t_engine *engine, char *buf, int size);
+void			ft_intermission_start(t_engine *engine);
+void			ft_intermission_finish(t_engine *engine);
 
 /* Parsing ---------------------------------------------------------------- */
 int				ft_parse_map(t_maze *map, int fd);
@@ -543,6 +609,10 @@ void			ft_gen_armor(t_texture *tex);
 void			ft_gen_lurker(t_texture *tex);
 void			ft_gen_smiler(t_texture *tex);
 void			ft_gen_brute(t_texture *tex);
+void			ft_gen_stalker(t_texture *tex);
+void			ft_gen_spitter(t_texture *tex);
+void			ft_gen_sentinel(t_texture *tex);
+void			ft_gen_lootbox(t_texture *tex);
 void			ft_gen_exit(t_texture *tex);
 void			ft_gen_weapon(t_texture *tex, int weapon, int firing);
 int				ft_weapon_kick(int frame);
@@ -557,6 +627,10 @@ int				ft_is_enemy_type(int type);
 int				ft_pick_enemy(void);
 t_weapon_stat	*ft_weapon_info(int weapon);
 const char		*ft_weapon_name(int weapon);
+int				ft_weapon_unlocked(t_engine *engine, int weapon);
+int				ft_first_unlocked(t_engine *engine);
+void			ft_unlock_weapon(t_engine *engine, int weapon);
+int				ft_weapon_switch(t_engine *engine, int weapon);
 
 /* Skills ---------------------------------------------------------------- */
 const t_skill	*ft_skill_info(int skill);
@@ -584,6 +658,9 @@ double			ft_ability_cooldown(int ability);
 int				ft_ability_ready(t_engine *engine, int ability);
 void			ft_use_ability(t_engine *engine, int ability);
 void			ft_update_abilities(t_engine *engine, double dt);
+int				ft_ability_unlocked(t_engine *engine, int ability);
+int				ft_ability_can_use(t_engine *engine, int ability);
+char			ft_ability_key(int ability);
 
 /* Raycasting ------------------------------------------------------------ */
 int				ft_is_wall_char(char c);
@@ -620,7 +697,10 @@ void			ft_render_weapon(t_engine *engine);
 
 /* Sprites --------------------------------------------------------------- */
 void			ft_add_sprite(t_engine *engine, int type, int cx, int cy);
+int				ft_spot_free(t_engine *engine, double x, double y);
 void			ft_spawn_sprites(t_engine *engine);
+void			ft_spawn_lootboxes(t_engine *engine);
+void			ft_loot_open(t_engine *engine, t_sprite *s);
 void			ft_spawn_exit(t_engine *engine);
 void			ft_update_sprites(t_engine *engine, double dt);
 void			ft_sort_sprites(t_engine *engine);
@@ -630,6 +710,9 @@ void			ft_shoot(t_engine *engine);
 void			ft_damage_enemy(t_engine *engine, t_sprite *s, int damage);
 void			ft_apply_pickup(t_engine *engine, t_sprite *s);
 int				ft_is_pickup_type(int type);
+int				ft_pickup_weapon(int type);
+int				ft_is_ammo_pickup(int type);
+int				ft_ammo_pick(void);
 
 /* HUD and minimap ------------------------------------------------------- */
 void			ft_draw_text(t_engine *engine, const char *text, t_text style);
@@ -638,9 +721,11 @@ int				ft_glyph_row(char c, int row);
 void			ft_render_hud(t_engine *engine);
 void			ft_hud_info(t_engine *engine);
 void			ft_hud_abilities(t_engine *engine);
+void			ft_hud_objective(t_engine *engine);
 void			ft_render_overlay(t_engine *engine);
 void			ft_render_minimap(t_engine *engine);
 void			ft_render_map_layer(t_engine *engine);
+void			ft_mini_entities(t_engine *e, t_rect box);
 void			ft_render_atmosphere(t_engine *engine);
 void			ft_render_debug(t_engine *engine);
 
@@ -656,6 +741,11 @@ void			ft_menu_config(t_engine *engine);
 void			ft_menu_modes(t_engine *engine);
 void			ft_menu_skills(t_engine *engine);
 void			ft_menu_skills_action(t_engine *engine);
+void			ft_loadout_page(t_engine *engine);
+void			ft_loadout_weapons(t_engine *engine);
+void			ft_loadout_passives(t_engine *engine);
+void			ft_loadout_actives(t_engine *engine);
+void			ft_menu_loadout_action(t_engine *engine);
 void			ft_menu_item(t_engine *engine, const char *text, int y,
 					int selected);
 void			ft_menu_title(t_engine *engine, const char *text);
@@ -675,5 +765,6 @@ void			ft_menu_step_int(int *value, int dir, int lo, int hi);
 void			ft_game_loop(t_engine *engine);
 void			ft_update_timers(t_engine *engine);
 void			ft_handle_events(t_engine *engine);
+void			ft_game_key(t_engine *engine, int key);
 
 #endif

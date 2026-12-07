@@ -11,7 +11,7 @@
 /* ************************************************************************** */
 #include "raycaster.h"
 
-static int	ft_spot_free(t_engine *engine, double x, double y)
+int	ft_spot_free(t_engine *engine, double x, double y)
 {
 	int			i;
 	t_sprite	*s;
@@ -69,13 +69,9 @@ static void	ft_spawn_pick(t_engine *e, int x, int y, int *enemies)
 	else if (roll < 14)
 		ft_add_sprite(e, SPR_HEALTH, x, y);
 	else if (roll < 16)
-		ft_add_sprite(e, SPR_AMMO, x, y);
-	else if (roll < 18)
-		ft_add_sprite(e, SPR_SHELLS, x, y);
-	else if (roll < 20)
-		ft_add_sprite(e, SPR_SMG_AMMO, x, y);
-	else if (roll < 22)
 		ft_add_sprite(e, SPR_ARMOR, x, y);
+	else if (roll < 24)
+		ft_add_sprite(e, ft_ammo_pick(), x, y);
 }
 
 static void	ft_try_spawn(t_engine *e, int x, int y, int *enemies)
@@ -114,4 +110,5 @@ void	ft_spawn_sprites(t_engine *engine)
 		y++;
 	}
 	ft_spawn_exit(engine);
+	ft_spawn_lootboxes(engine);
 }

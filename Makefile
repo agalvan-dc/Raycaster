@@ -11,6 +11,15 @@ SRCS        = main.c \
               src/game/game.c \
               src/game/mode.c \
               src/game/level.c \
+              src/game/ability.c \
+              src/game/ability_use.c \
+              src/game/ability_unlock.c \
+              src/game/weapon_unlock.c \
+              src/game/objective.c \
+              src/game/intermission.c \
+              src/game/save.c \
+              src/game/save_map.c \
+              src/game/save_fill.c \
               src/game/skill.c \
               src/game/skill_apply.c \
               src/game/skill_stats.c \
@@ -26,8 +35,11 @@ SRCS        = main.c \
               src/engine/floor_pixels3.c \
               src/engine/debug.c \
               src/engine/hud.c \
+              src/engine/hud_ability.c \
               src/engine/hud_info.c \
+              src/engine/hud_objective.c \
               src/engine/minimap.c \
+              src/engine/minimap_dots.c \
               src/engine/overlay.c \
               src/engine/raycast.c \
               src/engine/ray_dda.c \
@@ -43,8 +55,13 @@ SRCS        = main.c \
               src/engine/render_weapon.c \
               src/engine/sprite_barrel.c \
               src/engine/sprite_enemy.c \
+              src/engine/sprite_enemy2.c \
+              src/engine/sprite_crate.c \
+              src/engine/sprite_loot.c \
               src/engine/sprite_exit.c \
               src/engine/sprite_items.c \
+              src/engine/sprite_items2.c \
+              src/engine/pickup_map.c \
               src/engine/sprite_pickup.c \
               src/engine/sprite_project.c \
               src/engine/sprite_render.c \
@@ -53,6 +70,7 @@ SRCS        = main.c \
               src/engine/sprite_spawn.c \
               src/engine/sprite_update.c \
               src/engine/sprite_weapon.c \
+              src/engine/sprite_weapon2.c \
               src/engine/texture.c \
               src/engine/texture_draw.c \
               src/engine/texture_bmp.c \
@@ -73,6 +91,7 @@ SRCS        = main.c \
               src/engine/wall_tech.c \
               src/engine/weapon_stats.c \
               src/events/event.c \
+              src/events/event_game.c \
               src/events/event_loop.c \
               src/menu/menu.c \
               src/menu/menu_action.c \
@@ -85,6 +104,8 @@ SRCS        = main.c \
               src/menu/menu_render.c \
               src/menu/menu_seed.c \
               src/menu/menu_skills.c \
+              src/menu/menu_loadout.c \
+              src/menu/menu_loadout_items.c \
               src/parsing/parsing.c \
               src/parsing/parsing_keys.c \
               src/parsing/default.c \

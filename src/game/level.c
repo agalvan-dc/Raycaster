@@ -22,6 +22,7 @@ static void	ft_level_save(t_engine *engine, t_progress *p)
 	p->level = engine->player.level;
 	p->points = engine->player.points;
 	p->skills = engine->player.skills;
+	p->weapons = engine->player.weapons;
 	i = 0;
 	while (i < WEAPON_COUNT)
 	{
@@ -41,6 +42,7 @@ static void	ft_level_restore(t_engine *engine, t_progress *p)
 	engine->player.level = p->level;
 	engine->player.points = p->points;
 	engine->player.skills = p->skills;
+	engine->player.weapons = p->weapons;
 	i = 0;
 	while (i < WEAPON_COUNT)
 	{
@@ -88,7 +90,10 @@ void	ft_next_level(t_engine *engine)
 	ft_spawn_sprites(engine);
 	engine->level_kills = 0;
 	engine->enemies_total = ft_count_enemies(engine);
+	ft_objective_init(engine);
 	engine->theme = (engine->theme + 1) % THEME_COUNT;
+	ft_save_game(engine);
+	ft_menu_init(engine);
 	snprintf(engine->message, sizeof(engine->message), "LEVEL %d",
 		engine->level);
 	engine->message_timer = 2.2;
@@ -96,7 +101,8 @@ void	ft_next_level(t_engine *engine)
 
 void	ft_exit_reached(t_engine *engine)
 {
-	int	left;
+	char	buf[48];
+	int		left;
 
 	left = ft_count_enemies(engine);
 	if (engine->game_mode == MODE_KILL_ALL && left > 0)
@@ -106,9 +112,17 @@ void	ft_exit_reached(t_engine *engine)
 		engine->message_timer = 1.2;
 		return ;
 	}
+	if (!ft_objective_ready(engine))
+	{
+		ft_objective_text(engine, buf, (int) sizeof(buf));
+		snprintf(engine->message, sizeof(engine->message),
+			"OBJECTIVE: %s", buf);
+		engine->message_timer = 1.6;
+		return ;
+	}
 	if (engine->game_mode == MODE_CAMPAIGN)
 	{
-		ft_next_level(engine);
+		ft_intermission_start(engine);
 		return ;
 	}
 	engine->won = 1;

@@ -32,12 +32,12 @@ void	ft_menu_skills(t_engine *engine)
 	ft_menu_title(engine, "SKILLS");
 	snprintf(buf, sizeof(buf), "POINTS %d   LEVEL %d   XP %d",
 		engine->player.points, engine->player.level, engine->player.xp);
-	ft_menu_item(engine, buf, 78, 0);
+	ft_menu_item(engine, buf, 72, 0);
 	i = 0;
 	while (i < SKILL_COUNT)
 	{
 		ft_skill_line(engine, i, buf, sizeof(buf));
-		ft_menu_item(engine, buf, 100 + i * 24, i == engine->menu.cursor);
+		ft_menu_item(engine, buf, 92 + i * 20, i == engine->menu.cursor);
 		i++;
 	}
 }
