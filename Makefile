@@ -152,10 +152,13 @@ UNAME_S := $(shell uname -s)
 MAKEFLAGS += -s
 
 all: $(LIBFT) $(NAME)
+	@echo "Ejecutando $(NAME)..."
+	@./$(NAME)
 
 $(LIBFT):
 	@echo "Compilando libft..."
 	@$(MAKE) -s -C $(LIBFT_DIR)
+
 
 $(NAME): $(OBJS)
 	@echo "Enlazando $(NAME)..."
@@ -164,7 +167,7 @@ $(NAME): $(OBJS)
 
 %.o: %.c
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
-
+		
 test: $(TEST_BIN)
 	@./$(TEST_BIN)
 
