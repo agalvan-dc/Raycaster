@@ -16,7 +16,9 @@ SRCS        = main.c \
               src/game/ability_unlock.c \
               src/game/weapon_unlock.c \
               src/game/objective.c \
+              src/game/objective_util.c \
               src/game/intermission.c \
+              src/game/run_summary.c \
               src/game/save.c \
               src/game/save_map.c \
               src/game/save_fill.c \
@@ -28,6 +30,7 @@ SRCS        = main.c \
               src/engine/engine.c \
               src/engine/color.c \
               src/engine/enemy_stats.c \
+              src/engine/fx.c \
               src/engine/font.c \
               src/engine/floor_gen.c \
               src/engine/floor_pixels.c \
@@ -54,10 +57,16 @@ SRCS        = main.c \
               src/engine/render_walls.c \
               src/engine/render_weapon.c \
               src/engine/sprite_barrel.c \
+              src/engine/sprite_boss.c \
+              src/engine/sprite_boss_tex.c \
+              src/engine/sprite_damage.c \
               src/engine/sprite_enemy.c \
               src/engine/sprite_enemy2.c \
               src/engine/sprite_crate.c \
               src/engine/sprite_loot.c \
+              src/engine/sprite_loot_rarity.c \
+              src/engine/sprite_loot_reward.c \
+              src/engine/sprite_projectile.c \
               src/engine/sprite_exit.c \
               src/engine/sprite_items.c \
               src/engine/sprite_items2.c \
@@ -127,6 +136,17 @@ SRCS        = main.c \
 
 OBJS        = $(SRCS:.c=.o)
 
+TEST_BIN    = tests/test_logic
+TEST_SRCS   = tests/test_logic.c \
+              src/game/objective.c \
+              src/game/objective_util.c \
+              src/game/skill.c \
+              src/game/skill_apply.c \
+              src/game/skill_stats.c \
+              src/game/skill_util.c \
+              src/engine/enemy_stats.c \
+              src/engine/sprite_loot_rarity.c
+
 UNAME_S := $(shell uname -s)
 
 MAKEFLAGS += -s
@@ -145,9 +165,15 @@ $(NAME): $(OBJS)
 %.o: %.c
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
+test: $(TEST_BIN)
+	@./$(TEST_BIN)
+
+$(TEST_BIN): $(TEST_SRCS) raycaster.h
+	$(CC) $(CFLAGS) $(INCLUDES) $(TEST_SRCS) $(LDFLAGS) -o $(TEST_BIN)
+
 clean:
 	@echo "Limpiando archivos objeto..."
-	@rm -f $(OBJS)
+	@rm -f $(OBJS) $(TEST_BIN)
 	@$(MAKE) -s clean -C $(LIBFT_DIR) 2>/dev/null || true
 	printf "\033[33mObjetos limpiados.\033[0m\n"
 
@@ -185,4 +211,4 @@ install:
 		echo "Sistema operativo no soportado por este script."; \
 	fi
 
-.PHONY: all clean fclean re install
+.PHONY: all clean fclean re install test

@@ -17,6 +17,8 @@ static double	ft_sprite_scale(t_sprite *s)
 		return (0.72);
 	if (s->type == SPR_LOOTBOX)
 		return (0.55);
+	if (s->type == SPR_PROJECTILE)
+		return (0.28);
 	if (ft_is_pickup_type(s->type))
 		return (0.38);
 	if (s->type == SPR_EXIT)
@@ -46,6 +48,10 @@ static void	ft_sprite_place(t_engine *engine, t_spriteview *view)
 			* view->full_h * 0.03);
 	if (view->s->type == SPR_EXIT)
 		off = -view->full_h / 4;
+	else if (view->s->type == SPR_PROJECTILE)
+		off = -view->full_h / 5;
+	else if (view->s->type == SPR_LOOTBOX && view->s->open_timer > 0.0)
+		off = (int)(sin(engine->time * 60.0) * view->full_h * 0.04);
 	else if (view->s->type == SPR_BARREL || view->s->type == SPR_LAMP)
 		off = 0;
 	view->bottom += off;

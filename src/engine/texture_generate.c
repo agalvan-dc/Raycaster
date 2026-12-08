@@ -35,6 +35,8 @@ static void	ft_gen_actors(t_engine *engine)
 	ft_gen_stalker(&engine->sprites[SPR_STALKER]);
 	ft_gen_spitter(&engine->sprites[SPR_SPITTER]);
 	ft_gen_sentinel(&engine->sprites[SPR_SENTINEL]);
+	ft_gen_warden(&engine->sprites[SPR_WARDEN]);
+	ft_gen_projectile(&engine->sprites[SPR_PROJECTILE]);
 	ft_gen_lootbox(&engine->sprites[SPR_LOOTBOX]);
 	ft_gen_exit(&engine->sprites[SPR_EXIT]);
 }

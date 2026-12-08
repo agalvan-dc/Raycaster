@@ -44,7 +44,10 @@
 # define SAVE_PATH "campaign.sav"
 # define SAVE_MAGIC 0x52415943u
 # define SAVE_VERSION 2
-# define ENEMY_TYPE_COUNT 6
+# define ENEMY_TYPE_COUNT 7
+# define BOSS_LEVEL_STEP 3
+# define PROJECTILE_SPEED 5.5
+# define PROJECTILE_LIFE 3.0
 # define PRESET_COUNT 10
 # define WALL_VARIANTS 3
 # define WALL_TEXTURE_COUNT 27
@@ -76,6 +79,8 @@ typedef enum e_sprite_type
 	SPR_STALKER,
 	SPR_SPITTER,
 	SPR_SENTINEL,
+	SPR_WARDEN,
+	SPR_PROJECTILE,
 	SPR_LOOTBOX,
 	SPR_EXIT,
 	SPR_COUNT
@@ -126,8 +131,27 @@ typedef enum e_obj
 	OBJ_NONE,
 	OBJ_HUNT,
 	OBJ_SCAVENGE,
+	OBJ_BOSS,
 	OBJ_COUNT
 }	t_obj;
+
+typedef enum e_rarity
+{
+	RARITY_COMMON,
+	RARITY_RARE,
+	RARITY_EPIC,
+	RARITY_COUNT
+}	t_rarity;
+
+typedef enum e_sfx
+{
+	SFX_SHOT,
+	SFX_HIT,
+	SFX_HURT,
+	SFX_LOOT,
+	SFX_BOSS,
+	SFX_COUNT
+}	t_sfx;
 
 typedef enum e_skill_stat
 {
@@ -296,10 +320,15 @@ typedef struct s_sprite
 	int		health;
 	int		value;
 	int		active;
+	int		rarity;
 	double	phase;
 	double	attack_cd;
 	double	hurt_timer;
 	double	dist;
+	double	vel_x;
+	double	vel_y;
+	double	life;
+	double	open_timer;
 }	t_sprite;
 
 typedef struct s_ray
@@ -477,7 +506,11 @@ typedef struct s_engine
 	double			shake_timer;
 	double			message_timer;
 	double			fire_cd;
+	double			flash_timer;
+	double			boss_alert;
+	uint32_t		flash_color;
 	double			ability_cd[ABILITY_COUNT];
+	int				sfx_last;
 	char			message[64];
 	int				prev_weapon;
 	int				mouse_look;
@@ -515,9 +548,11 @@ void			ft_save_fill(t_engine *engine, t_save *s);
 void			ft_objective_init(t_engine *engine);
 void			ft_objective_add(t_engine *engine, int amount);
 int				ft_objective_ready(t_engine *engine);
+void			ft_objective_boss_gate(t_engine *engine);
 void			ft_objective_text(t_engine *engine, char *buf, int size);
 void			ft_intermission_start(t_engine *engine);
 void			ft_intermission_finish(t_engine *engine);
+void			ft_run_summary(t_engine *engine);
 
 /* Parsing ---------------------------------------------------------------- */
 int				ft_parse_map(t_maze *map, int fd);
@@ -612,6 +647,8 @@ void			ft_gen_brute(t_texture *tex);
 void			ft_gen_stalker(t_texture *tex);
 void			ft_gen_spitter(t_texture *tex);
 void			ft_gen_sentinel(t_texture *tex);
+void			ft_gen_warden(t_texture *tex);
+void			ft_gen_projectile(t_texture *tex);
 void			ft_gen_lootbox(t_texture *tex);
 void			ft_gen_exit(t_texture *tex);
 void			ft_gen_weapon(t_texture *tex, int weapon, int firing);
@@ -624,7 +661,10 @@ void			ft_gen_double(t_texture *tex, int frame);
 t_enemy_stat	*ft_enemy_info(int type);
 const char		*ft_enemy_name(int type);
 int				ft_is_enemy_type(int type);
+int				ft_is_boss_type(int type);
 int				ft_pick_enemy(void);
+t_sprite		*ft_boss_sprite(t_engine *engine);
+void			ft_spawn_boss(t_engine *engine);
 t_weapon_stat	*ft_weapon_info(int weapon);
 const char		*ft_weapon_name(int weapon);
 int				ft_weapon_unlocked(t_engine *engine, int weapon);
@@ -708,11 +748,21 @@ void			ft_sprite_project(t_engine *engine, t_spriteview *view);
 void			ft_render_sprites(t_engine *engine);
 void			ft_shoot(t_engine *engine);
 void			ft_damage_enemy(t_engine *engine, t_sprite *s, int damage);
+void			ft_damage_player(t_engine *engine, int damage);
+void			ft_fire_projectile(t_engine *engine, t_sprite *from);
+void			ft_update_projectile(t_engine *engine, t_sprite *s, double dt);
 void			ft_apply_pickup(t_engine *engine, t_sprite *s);
 int				ft_is_pickup_type(int type);
 int				ft_pickup_weapon(int type);
 int				ft_is_ammo_pickup(int type);
 int				ft_ammo_pick(void);
+int				ft_loot_rarity_roll(t_engine *engine);
+const char		*ft_loot_rarity_name(int rarity);
+void			ft_loot_begin(t_engine *engine, t_sprite *s);
+void			ft_update_lootbox(t_engine *engine, t_sprite *s, double dt);
+void			ft_loot_open(t_engine *engine, t_sprite *s);
+void			ft_audio_play(t_engine *engine, int event);
+void			ft_fx_flash(t_engine *engine, uint32_t color, double time);
 
 /* HUD and minimap ------------------------------------------------------- */
 void			ft_draw_text(t_engine *engine, const char *text, t_text style);
@@ -722,6 +772,7 @@ void			ft_render_hud(t_engine *engine);
 void			ft_hud_info(t_engine *engine);
 void			ft_hud_abilities(t_engine *engine);
 void			ft_hud_objective(t_engine *engine);
+void			ft_hud_boss(t_engine *engine);
 void			ft_render_overlay(t_engine *engine);
 void			ft_render_minimap(t_engine *engine);
 void			ft_render_map_layer(t_engine *engine);

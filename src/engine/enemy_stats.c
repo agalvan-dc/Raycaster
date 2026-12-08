@@ -17,7 +17,8 @@ static t_enemy_stat	g_enemy[ENEMY_TYPE_COUNT] = {
 {"BRUTE", 180, 15, 260, 0.65, 1.55, 1.35, 1.8, 0.0},
 {"STALKER", 35, 5, 120, 2.10, 0.90, 0.85, 0.7, 0.0},
 {"SPITTER", 70, 8, 180, 0.90, 1.00, 1.05, 1.6, 9.0},
-{"SENTINEL", 240, 18, 340, 0.55, 1.60, 1.45, 2.0, 0.0}
+{"SENTINEL", 240, 18, 340, 0.55, 1.60, 1.45, 2.0, 0.0},
+{"WARDEN", 900, 26, 1200, 0.80, 1.85, 1.90, 1.1, 0.0}
 };
 
 t_enemy_stat	*ft_enemy_info(int type)
@@ -42,7 +43,12 @@ const char	*ft_enemy_name(int type)
 
 int	ft_is_enemy_type(int type)
 {
-	return (type >= SPR_LURKER && type <= SPR_SENTINEL);
+	return (type >= SPR_LURKER && type <= SPR_WARDEN);
+}
+
+int	ft_is_boss_type(int type)
+{
+	return (type == SPR_WARDEN);
 }
 
 int	ft_pick_enemy(void)

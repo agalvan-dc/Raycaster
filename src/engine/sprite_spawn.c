@@ -35,12 +35,12 @@ void	ft_add_sprite(t_engine *engine, int type, int cx, int cy)
 	if (engine->sprite_count >= MAX_SPRITES)
 		return ;
 	s = &engine->sprite_list[engine->sprite_count];
+	ft_memset(s, 0, sizeof(*s));
 	s->x = cx + 0.5;
 	s->y = cy + 0.5;
 	s->type = type;
 	s->texture = type;
 	s->health = 100;
-	s->value = 0;
 	if (ft_is_enemy_type(type))
 		s->health = ft_enemy_info(type)->health;
 	s->active = 1;
@@ -111,4 +111,5 @@ void	ft_spawn_sprites(t_engine *engine)
 	}
 	ft_spawn_exit(engine);
 	ft_spawn_lootboxes(engine);
+	ft_spawn_boss(engine);
 }

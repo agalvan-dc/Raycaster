@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-07",
+  "generated_at": "2026-12-08",
   "project": {
     "name": "raycaster",
     "language": "C",
@@ -26,9 +26,9 @@
     "headless_smoke_test": "SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software timeout 2 ./raycaster; test $? -eq 124"
   },
   "progress_snapshot": {
-    "as_of": "2026-12-07",
+    "as_of": "2026-12-08",
     "branch": "main",
-    "status": "six enemy types, eight unlockable weapons, loot crates, objectives, passive+active tree, loadout intermission, minimap viewport and save v2 implemented and verified",
+    "status": "seven enemy types including the WARDEN boss, SPITTER projectiles, rarity-tiered crates, juice/audio hooks, run summary, automated logic tests, eight unlockable weapons, objectives, passive+active tree, loadout intermission, minimap viewport and save v2 implemented and verified",
     "commit_policy": "no commit made; all work remains uncommitted on purpose",
     "completed_this_session": [
       "added .gitignore for build artifacts and runtime saves",
@@ -51,23 +51,34 @@
       "autosaved on every campaign level transition",
       "fixed the old F5 save key conflict with the MALL theme key",
       "refactored event handling and save helpers to keep the 42 file and function limits",
-      "documented the new systems in README.md and this JSON"
+      "documented the new systems in README.md and this JSON",
+      "added SPR_PROJECTILE and made SPITTER fire travelling projectiles with wall/player collision",
+      "added the WARDEN boss on every third CAMPAIGN/KILL_ALL level with a HUD health bar",
+      "added OBJ_BOSS and a boss objective cycle (BOSS / HUNT / SCAVENGE) with a no-softlock gate",
+      "reused ft_objective_boss_gate after save load so a failed WARDEN spawn cannot soft-lock a restored boss level",
+      "added COMMON / RARE / EPIC crate rarity, a 0.35 s opening timer and rarity-scaled rewards",
+      "added screen-flash and audio integration hooks (SFX_SHOT/HIT/HURT/LOOT/BOSS)",
+      "added a loadout run summary with level, kills and score",
+      "added tests/test_logic.c, the make test target and .gitignore coverage for the test binary",
+      "split objective helpers and player damage into objective_util.c and sprite_damage.c to keep the 5-function limit",
+      "documented the new systems in README.md and this JSON",
+      "started the docs/commercial migration documentation set"
     ],
     "verification": {
       "build": {
         "command": "make clean && make",
         "result": "passed with -Wall -Wextra -Werror -O2 and no warnings",
-        "last_run": "2026-12-07"
+        "last_run": "2026-12-08"
       },
       "norminette": {
-        "command": "norminette src raycaster.h main.c",
+        "command": "norminette src raycaster.h main.c tests",
         "result": "all files OK; only GLOBAL_VAR_DETECTED notices remain",
-        "last_run": "2026-12-07"
+        "last_run": "2026-12-08"
       },
       "json_validity": {
         "command": "python3 -m json.tool docs/implementation_state.json",
         "result": "valid JSON",
-        "last_run": "2026-12-07"
+        "last_run": "2026-12-08"
       },
       "smoke_tests": [
         {
@@ -75,27 +86,33 @@
           "result": "exit 124 as expected"
         },
         {
-          "command": "SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software timeout 2 ./raycaster config_seed.txt --imperfect",
+          "command": "SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software timeout 2 ./raycaster config_seed.txt",
           "result": "exit 124 as expected"
         }
       ],
-      "save_round_trip": "standalone harness saved and reloaded level, health, armor, weapon, ammo, theme, skills, xp, points, score and map seed; all values matched",
-      "ammo_mapping": "SPR_RIFLE_AMMO -> WEAPON_RIFLE, SPR_FUEL -> WEAPON_FLAMER and SPR_EXIT -> -1 verified"
+      "save_round_trip": "standalone harness saved and reloaded level, health, score, xp, ammo, weapon, mode, theme and objective state for a SAVE_VERSION 2 file; all values matched",
+      "ammo_mapping": "SPR_RIFLE_AMMO -> WEAPON_RIFLE, SPR_FUEL -> WEAPON_FLAMER and SPR_EXIT -> -1 verified",
+      "make_test": {
+        "command": "make test",
+        "result": "logic tests: OK",
+        "last_run": "2026-12-08"
+      }
     },
     "working_tree": {
       "state": "dirty on purpose while changes are reviewed",
-      "note": "new source files, Makefile updates, README and JSON changes; build artifacts are also untracked"
+      "note": "new source files, tests, Makefile updates, README/JSON changes and the docs/commercial planning folder; build artifacts remain untracked"
     },
     "pending": [
-      "manual playtest of weapon feel, ability cooldowns and the new save flow",
-      "balance pass on the five new weapons and their ammo drop rates",
-      "persist the save from a dedicated menu page instead of keys only",
+      "manual playtest of boss pacing, projectile dodging and crate rarity feel",
+      "balance pass on WARDEN HP/damage and SPITTER projectile speed",
+      "replace the audio hook with a real SDL_mixer backend once assets and tooling exist",
+      "expand docs/commercial into a full production plan",
       "commit only when the user explicitly requests it"
     ],
-    "next_move": "phase 3: presentation and content depth, starting with a save/load menu page and weapon unlock progression"
+    "next_move": "finish the docs/commercial migration set and run a final build, norminette, make test, smoke and save verification pass"
   },
   "norminette": {
-    "command": "norminette src raycaster.h main.c",
+    "command": "norminette src raycaster.h main.c tests",
     "status": "clean except GLOBAL_VAR_DETECTED notices",
     "rules": {
       "max_functions_per_file": 5,
@@ -117,7 +134,9 @@
       "GLOBAL_VAR_DETECTED is a notice, not an error.",
       "When a file is already at 5 functions, create a new .c file instead of adding a sixth.",
       "Remember to add every new .c file to SRCS in the Makefile.",
-      "save.c, save_fill.c, save_map.c, event.c and event_game.c were split to stay inside the limits."
+      "save.c, save_fill.c, save_map.c, event.c and event_game.c were split to stay inside the limits.",
+      "tests/test_logic.c keeps a single test-failure global; Norminette reports it as a notice, not an error.",
+      "objective.c and objective_util.c were split when the boss gate pushed objective.c over the function limit."
     ]
   },
   "controls": {
@@ -187,7 +206,7 @@
       "ft_render_sprites",
       "ft_render_weapon",
       "ft_render_atmosphere",
-      "ft_render_hud",
+      "ft_render_hud (objective + boss bar)",
       "ft_render_minimap",
       "ft_menu_render"
     ],
@@ -213,8 +232,8 @@
       "walls": "27 textures = 9 themes x 3 variants",
       "floors": "9 theme textures",
       "ceilings": "9 theme textures",
-      "sprites": "one texture per SPR_* type, including eight ammo pickups",
-      "weapons": "8 weapons x 4 animation frames",
+      "sprites": "one texture per SPR_* type, including eight ammo pickups, the WARDEN boss and the SPITTER projectile",
+      "weapons": "8 weapons x 6 animation frames",
       "size": "64x64 generated at startup"
     }
   },
@@ -278,7 +297,8 @@
       "SMILER",
       "SPITTER",
       "BRUTE",
-      "SENTINEL"
+      "SENTINEL",
+      "WARDEN"
     ],
     "pickups": [
       "MEDKIT",
@@ -374,12 +394,14 @@
       "types": [
         "OBJ_NONE (escape)",
         "OBJ_HUNT (kill target)",
-        "OBJ_SCAVENGE (pickup target)"
+        "OBJ_SCAVENGE (pickup target)",
+        "OBJ_BOSS (kill the WARDEN)"
       ],
-      "campaign_cycle": "level % 3: 2=SCAVENGE, 1=HUNT, 0=escape",
-      "kill_all_mode": "always HUNT and still requires every hostile dead",
-      "exit_gate": "ft_exit_reached blocks until ft_objective_ready; HUD shows progress",
-      "persistence": "objective, target, progress and done flag stored in t_progress"
+      "campaign_cycle": "level % 3: 0=BOSS, 1=HUNT, 2=SCAVENGE",
+      "kill_all_mode": "uses the same boss/hunt/scavenge objective cycle; the exit also requires every hostile to be dead",
+      "exit_gate": "ft_exit_reached blocks until ft_objective_ready; HUD shows progress and the WARDEN bar",
+      "persistence": "objective, target, progress and done flag stored in t_progress",
+      "counting": "HUNT accepts amount 1; SCAVENGE accepts amount 2; OBJ_BOSS accepts amounts >= 10; boss kills send 99"
     },
     "loadout": {
       "open_key": "TAB in game, or LOADOUT from the main menu",
@@ -393,7 +415,62 @@
     },
     "loadout_screen": "TAB opens loadout with WEAPONS/PASSIVES/ACTIVES tabs; campaign exit opens intermission loadout before next level.",
     "weapon_progression": "Pistol starts unlocked; other weapons found in loot crates placed per map. Switching is animated (lower/raise).",
-    "enemy_variety": "Six enemy types: LURKER, STALKER, SMILER, SPITTER (ranged), BRUTE, SENTINEL."
+    "enemy_variety": "Seven enemy types: LURKER, STALKER, SMILER, SPITTER (ranged), BRUTE, SENTINEL and the WARDEN boss.",
+    "boss": {
+      "sprite": "SPR_WARDEN",
+      "spawn_rule": "CAMPAIGN or KILL_ALL and level % BOSS_LEVEL_STEP == 0 (BOSS_LEVEL_STEP = 3)",
+      "health": "base enemy HP plus level * 60",
+      "hud": "ft_hud_boss draws a WARDEN health bar under the objective line",
+      "objective": "OBJ_BOSS; killing the WARDEN advances the gate with ft_objective_add(engine, 99)",
+      "fallback": "if no WARDEN exists, the boss gate opens instead of soft-locking the level"
+    },
+    "projectiles": {
+      "sprite": "SPR_PROJECTILE",
+      "fired_by": "SPR_SPITTER at range",
+      "speed": 5.5,
+      "life": 3.0,
+      "collision": "walls via ft_can_stand and the player via a 0.4-tile radius check",
+      "damage": "enemy SPITTER damage plus a small random roll"
+    },
+    "loot_rarity": {
+      "tiers": [
+        "COMMON",
+        "RARE",
+        "EPIC"
+      ],
+      "roll": "60 / 30 / 10 percent, shifted 10 points toward better tiers from level 4",
+      "opening_delay": 0.35,
+      "bonus": "RARE adds 50 ammo and score; EPIC adds 100 ammo and score",
+      "feedback": "rarity name in the open message and flash/audio hooks"
+    },
+    "juice_audio": {
+      "flash": "ft_fx_flash(color, time) sets flash_color/flash_timer; overlay.c draws it",
+      "audio": "ft_audio_play(event) records sfx_last as a backend integration point",
+      "events": [
+        "SFX_SHOT",
+        "SFX_HIT",
+        "SFX_HURT",
+        "SFX_LOOT",
+        "SFX_BOSS"
+      ],
+      "wired_to": "shooting, enemy hits, player damage, crate opening and boss spawn"
+    },
+    "run_summary": "src/game/run_summary.c draws level / kills / score on the loadout page",
+    "tests": {
+      "command": "make test",
+      "source": "tests/test_logic.c",
+      "binary": "tests/test_logic",
+      "covers": [
+        "objective cycle",
+        "boss gate fallback",
+        "seven-enemy roster",
+        "boss type helpers",
+        "rarity range",
+        "XP thresholds",
+        "skill gating and purchase"
+      ],
+      "note": "the test binary is ignored by git"
+    }
   },
   "weapons": {
     "source_of_truth": "src/engine/weapon_stats.c",
@@ -554,12 +631,14 @@
   "target_weapon_animation_and_ammo": {
     "status": "implemented and expanded to eight weapons",
     "animation": {
-      "frames_per_weapon": 4,
+      "frames_per_weapon": 6,
       "frame_meaning": [
         "idle",
-        "recoil + large muzzle flash",
-        "recoil + small muzzle flash",
-        "settle"
+        "large muzzle flash",
+        "medium muzzle flash",
+        "small muzzle flash",
+        "settle",
+        "recover"
       ],
       "engine_fields": [
         "weapon_anim_timer",
@@ -594,7 +673,7 @@
     }
   },
   "campaign_plan": {
-    "status": "phase 1 and phase 2 implemented",
+    "status": "phases 1-3 implemented; commercial migration planning started",
     "phase_1_scope": {
       "xp": "enemies award XP on death",
       "levels": "XP thresholds grant one skill point per level",
@@ -685,9 +764,10 @@
     "future_phases": [
       "save and load entries in the pause menu instead of keys only",
       "weapon unlock progression and a shop between levels",
-      "enemy variety with ranged attacks and mini-bosses",
-      "audio pass with SDL_mixer for shots, hits, ambience and UI",
-      "level objectives, keys and doors for real campaign structure"
+      "expand the WARDEN into a multi-phase boss and add more ranged enemies",
+      "replace the audio hook with a real SDL_mixer backend for shots, hits, ambience and UI",
+      "keys, doors and scripted events for a deeper campaign structure",
+      "scale the prototype into the commercial content pipeline described in docs/commercial"
     ]
   },
   "important_files": {
@@ -721,7 +801,18 @@
     "src/game/skill_stats.c": "skill tree data",
     "src/game/skill_apply.c": "max HP, damage, cooldown, speed and damage reduction",
     "src/game/skill_util.c": "ammo bonus, pickup radius, crit, regeneration and immediate effects",
-    "src/menu/menu_skills.c": "skills page render and action"
+    "src/menu/menu_skills.c": "skills page render and action",
+    "src/engine/sprite_projectile.c": "SPITTER projectile spawn, travel, wall/player collision and damage",
+    "src/engine/sprite_boss.c": "WARDEN spawn, boss lookup and spot validation",
+    "src/engine/sprite_boss_tex.c": "WARDEN and projectile texture generation",
+    "src/engine/sprite_damage.c": "player damage, armor absorption and death",
+    "src/engine/sprite_loot_rarity.c": "rarity roll and names",
+    "src/engine/sprite_loot_reward.c": "crate opening timer and rarity-scaled rewards",
+    "src/engine/fx.c": "screen-flash and audio integration hooks",
+    "src/game/objective_util.c": "objective readiness and HUD text",
+    "src/game/run_summary.c": "loadout run summary",
+    "tests/test_logic.c": "automated logic test harness",
+    "src/engine/hud_objective.c": "objective text and WARDEN health bar"
   },
   "invariants": [
     "Default run uses per-room themes (force_theme = 0).",
@@ -733,7 +824,12 @@
     "Run make clean after changing raycaster.h.",
     "Save files must keep the SAVE_MAGIC and SAVE_VERSION guard.",
     "F11 and F12 must never be reused for themes: themes own F1-F6 and F8-F10.",
-    "A save must restore ammo for all eight weapons, not just the active one."
+    "A save must restore ammo for all eight weapons, not just the active one.",
+    "A boss level must never soft-lock: if no WARDEN sprite exists, the boss gate opens.",
+    "OBJ_BOSS objective progress only advances on a WARDEN kill (amount >= 10); normal kills must not clear it.",
+    "Crate rewards must keep the 0.35 s opening delay and rarity-scaled feedback.",
+    "SPITTER damage must travel through SPR_PROJECTILE, not apply instantly.",
+    "make test must stay green after logic changes."
   ],
   "testing_checklist": [
     "make clean && make",
@@ -746,7 +842,13 @@
     "manually verify the SKILLS menu page purchases with enough points",
     "save with F12, reload with F11 and confirm level, HP, ammo, XP and skills",
     "relaunch with ./raycaster --continue and confirm the same level and progression",
-    "unit-test skill gating, purchase, XP level-up, passive values and the save round trip"
+    "unit-test skill gating, purchase, XP level-up, passive values and the save round trip",
+    "make test (expect logic tests: OK)",
+    "verify a SPITTER projectile travels, can be dodged and dies on walls",
+    "verify a WARDEN spawns on every third campaign level and its health bar tracks damage",
+    "verify a boss level cannot soft-lock when the WARDEN cannot be placed",
+    "verify crate rarity names, opening delay and RARE/EPIC ammo and score bonuses",
+    "verify the loadout intermission run summary shows level, kills and score"
   ],
   "roadmap": [
     {
@@ -786,17 +888,28 @@
     },
     {
       "step": 8,
-      "item": "more content (more weapons/enemies/themes) and balance pass",
-      "status": "partial"
+      "item": "more content: WARDEN boss, SPITTER projectiles, crate rarity and run summary",
+      "status": "done"
     },
     {
       "step": 9,
-      "item": "audio, level objectives and deeper campaign structure",
+      "item": "automated logic test harness",
+      "status": "done"
+    },
+    {
+      "step": 10,
+      "item": "audio backend, level objectives and deeper campaign structure",
       "status": "partial"
+    },
+    {
+      "step": 11,
+      "item": "commercial content scale-up and production tooling",
+      "status": "planned"
     }
   ],
   "recent_changes": [
-    "Added weapon unlock/loot crates, animated weapon switching/firing, passive+active tree, objectives, enemies, loadout intermission, minimap fix and SAVE_VERSION 2.",
-    "Added weapon unlock/loot crates, animated weapon switching/firing frames, passive+active skill tree, level objectives, intermission loadout screen, 3 new enemies, minimap viewport fix, .gitignore, save v2."
+    "Added SPR_PROJECTILE, SPITTER ranged attacks, WARDEN boss levels, OBJ_BOSS, crate rarity/open delay, screen-flash and audio hooks, run summary, tests/test_logic.c and make test.",
+    "Split objective helpers into objective_util.c and player damage into sprite_damage.c; updated the Makefile, README and implementation state.",
+    "Started the docs/commercial migration documentation set."
   ]
 }

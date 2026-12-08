@@ -27,10 +27,24 @@ static void	ft_overlay_title(t_engine *engine, t_text style)
 	}
 }
 
+static void	ft_overlay_flash(t_engine *engine)
+{
+	int	alpha;
+
+	if (engine->flash_timer <= 0.0)
+		return ;
+	alpha = (int)(engine->flash_timer * 900.0);
+	if (alpha > 150)
+		alpha = 150;
+	ft_fill_rect_alpha(engine, ft_rect(0, 0, RENDER_WIDTH, RENDER_HEIGHT),
+		engine->flash_color, alpha);
+}
+
 void	ft_render_overlay(t_engine *engine)
 {
 	t_text	style;
 
+	ft_overlay_flash(engine);
 	if (engine->player.hurt_timer > 0.0)
 		ft_fill_rect_alpha(engine, ft_rect(0, 0, RENDER_WIDTH,
 				RENDER_HEIGHT), 0x00FF0000, 70);

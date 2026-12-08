@@ -101,6 +101,7 @@ int	ft_load_game(t_engine *engine)
 		return (0);
 	ft_apply_save_state(engine, &s);
 	ft_spawn_sprites(engine);
+	ft_objective_boss_gate(engine);
 	engine->enemies_total = ft_count_enemies(engine);
 	if (!ft_weapon_unlocked(engine, engine->current_weapon))
 		engine->current_weapon = ft_first_unlocked(engine);

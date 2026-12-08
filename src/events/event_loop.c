@@ -23,6 +23,10 @@ void	ft_update_timers(t_engine *engine)
 		engine->shake_timer -= engine->dt;
 	if (engine->message_timer > 0.0)
 		engine->message_timer -= engine->dt;
+	if (engine->flash_timer > 0.0)
+		engine->flash_timer -= engine->dt;
+	if (engine->boss_alert > 0.0)
+		engine->boss_alert -= engine->dt;
 	if (engine->fire_cd > 0.0)
 		engine->fire_cd -= engine->dt;
 	ft_update_abilities(engine, engine->dt);

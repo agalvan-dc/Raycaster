@@ -63,6 +63,8 @@ void	ft_damage_enemy(t_engine *engine, t_sprite *s, int damage)
 
 	s->health -= damage;
 	s->hurt_timer = 0.16;
+	ft_fx_flash(engine, 0x00FFD060, 0.03);
+	ft_audio_play(engine, SFX_HIT);
 	if (s->health > 0)
 		return ;
 	s->active = 0;
@@ -75,6 +77,8 @@ void	ft_damage_enemy(t_engine *engine, t_sprite *s, int damage)
 	engine->message_timer = 1.8;
 	ft_gain_xp(engine, st->score);
 	ft_objective_add(engine, 1);
+	if (ft_is_boss_type(s->type))
+		ft_objective_add(engine, 99);
 }
 
 static int	ft_ready_shot(t_engine *engine, const t_weapon_stat *w)
@@ -97,6 +101,8 @@ static int	ft_ready_shot(t_engine *engine, const t_weapon_stat *w)
 		engine->weapon_anim_time = 0.22;
 	engine->weapon_anim_timer = engine->weapon_anim_time;
 	engine->shake_timer = 0.12;
+	ft_fx_flash(engine, 0x00FFF0A0, 0.04);
+	ft_audio_play(engine, SFX_SHOT);
 	return (1);
 }
 

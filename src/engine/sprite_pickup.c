@@ -58,11 +58,14 @@ void	ft_apply_pickup(t_engine *engine, t_sprite *s)
 	else if (s->type == SPR_ARMOR)
 		ft_pickup_armor(engine);
 	else if (s->type == SPR_LOOTBOX)
-		ft_loot_open(engine, s);
+	{
+		ft_loot_begin(engine, s);
+		return ;
+	}
 	else if (weapon >= 0)
 		ft_pickup_ammo(engine, weapon);
 	engine->player.score += 25;
 	engine->message_timer = 1.6;
 	s->active = 0;
-	ft_objective_add(engine, 1);
+	ft_objective_add(engine, 2);
 }

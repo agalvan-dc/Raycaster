@@ -66,10 +66,14 @@ static int	ft_loot_pick(t_engine *e, int *taken)
 static void	ft_add_loot(t_engine *e, int x, int y, int weapon)
 {
 	t_sprite	*s;
+	int			rarity;
 
 	ft_add_sprite(e, SPR_LOOTBOX, x, y);
 	s = &e->sprite_list[e->sprite_count - 1];
+	rarity = ft_loot_rarity_roll(e);
 	s->value = weapon;
+	s->rarity = rarity;
+	s->health = 1;
 }
 
 void	ft_spawn_lootboxes(t_engine *e)
@@ -94,26 +98,4 @@ void	ft_spawn_lootboxes(t_engine *e)
 	}
 }
 
-void	ft_loot_open(t_engine *e, t_sprite *s)
-{
-	const t_weapon_stat	*w;
-	int					amt;
-
-	if (s->value < 0 || s->value >= WEAPON_COUNT)
-		s->value = ft_first_unlocked(e);
-	if (!ft_weapon_unlocked(e, s->value))
-		ft_unlock_weapon(e, s->value);
-	else
-	{
-		w = ft_weapon_info(s->value);
-		amt = ft_skill_pickup_ammo(e, w->pickup_ammo);
-		e->player.ammo[s->value] += amt;
-		if (e->player.ammo[s->value] > w->max_ammo)
-			e->player.ammo[s->value] = w->max_ammo;
-		snprintf(e->message, sizeof(e->message), "CACHE +%d %s",
-			amt, w->ammo_name);
-	}
-	e->player.score += 50;
-	e->message_timer = 1.8;
-	s->active = 0;
-}
+/* loot open/reward moved to sprite_loot_reward.c */

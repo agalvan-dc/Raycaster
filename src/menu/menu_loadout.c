@@ -57,6 +57,7 @@ void	ft_loadout_page(t_engine *engine)
 
 	tab = engine->menu.loadout_tab;
 	ft_menu_title(engine, "LOADOUT");
+	ft_run_summary(engine);
 	ft_loadout_tab(engine, "1 WEAPONS", 120, tab == 0);
 	ft_loadout_tab(engine, "2 PASSIVES", 254, tab == 1);
 	ft_loadout_tab(engine, "3 ACTIVES", 396, tab == 2);

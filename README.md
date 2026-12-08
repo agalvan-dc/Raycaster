@@ -61,10 +61,11 @@ Everything else is built on top of that single idea:
 - **procedural textures** generated at startup from noise functions, tinted per theme;
 - a **seeded dungeon generator** with rooms, corridors, hidden chambers and per-room
   wall themes;
-- a gameplay layer with six enemy types, eight unlockable weapons, loot crates,
+- a gameplay layer with seven enemy types (including the **WARDEN** boss), eight
+  unlockable weapons, rarity-tiered loot crates, a ranged **SPITTER** projectile,
   level objectives, three unlockable active abilities, a minimap, a paused
   menu/loadout screen, four game modes, a passive+active skill tree, a persistent
-  campaign save and a win state;
+  campaign save, a level-end run summary and a win state;
 - a **debug overlay** that reveals room boxes, hidden chambers, entity positions and
   live dungeon statistics;
 - a **realism pass** that adds multiscale grain, vertical ambient occlusion on walls and
@@ -94,19 +95,23 @@ window, which keeps the raycasting cost low while still looking sharp.
 | **Realism** | Multiscale grain, vertical wall ambient occlusion and a screen vignette |
 | **Per-room textures** | Each room stores a theme in `texmap`; `G` switches between global and room walls |
 | **Sprites** | Billboarding with depth test, transparency, distance shading and per-type scale |
-| **Enemies** | Six stat-driven types: LURKER, STALKER, SMILER, ranged SPITTER, BRUTE and SENTINEL |
+| **Enemies** | Seven stat-driven types: LURKER, STALKER, SMILER, ranged SPITTER, BRUTE, SENTINEL and the WARDEN boss |
+| **Boss** | WARDEN spawns every third campaign level with bonus HP, a HUD health bar and a boss objective |
+| **Projectiles** | SPITTER fires a travelling projectile that collides with walls and the player |
 | **Weapons** | Eight unlockable guns with six-frame firing animations and lower/raise weapon switching |
 | **Abilities** | Dash `Q`, shockwave `E` and mend `F`, each unlocked through the active skill tree |
 | **Skills** | XP, levels, skill points and a 12-node passive+active tree |
+| **Loot rarity** | COMMON / RARE / EPIC crates with an opening delay, extra ammo and score bonuses |
 | **Saves** | Versioned binary campaign save (v2) with `F12`; reload with `F11` or `--continue` |
-| **Menu / Loadout** | Pause menu plus a TAB loadout screen for weapons, passives and actives |
-| **Entities** | Barrels, lamps, health, eight ammo types, armor, enemies, exit portal |
-| **Combat** | Hitscan shooting, enemy chase + melee, armor absorption, critical hits, score and XP |
+| **Menu / Loadout** | Pause menu plus a TAB loadout screen for weapons, passives and actives, with a run summary |
+| **Entities** | Barrels, lamps, health, eight ammo types, armor, enemies, projectiles, exit portal |
+| **Combat** | Hitscan shooting, enemy chase + melee, ranged projectiles, armor absorption, critical hits, score and XP |
+| **Juice** | Screen flash hooks, muzzle/hit/hurt/loot/boss feedback and an audio integration point |
 | **Dungeon** | Rooms of variable size and shape, L-corridors, hidden rooms, entry and exit |
 | **Seed** | Optional `Seed n` gives a fully reproducible dungeon |
-| **HUD** | HP / armor / ammo / score bars, level, XP, points, active theme and weapon, messages, crosshair, minimap |
+| **HUD** | HP / armor / ammo / score bars, level, XP, points, active theme and weapon, boss bar, messages, crosshair, minimap |
 | **Performance** | Low internal resolution, O(W) DDA, z-buffered sprites, capped frame delta |
-| **Quality** | `-Wall -Wextra -Werror`, 100% Norminette, no external assets required |
+| **Quality** | `-Wall -Wextra -Werror`, 100% Norminette, `make test` logic suite and no external assets required |
 
 ---
 
@@ -449,25 +454,30 @@ area has a distinct, less "video-game" mood.
 
 ### Enemies
 
-| Enemy | HP | Damage | Speed | Reach | Scale | Score |
-| --- | --- | --- | --- | --- | --- | --- |
-| LURKER | 55 | 6 | 1.35 | 1.10 | 1.00 | 100 |
-| SMILER | 90 | 9 | 0.95 | 1.30 | 1.05 | 160 |
-| BRUTE | 180 | 15 | 0.65 | 1.55 | 1.35 | 260 |
+| Enemy | HP | Damage | Speed | Reach | Scale | Score | Behavior |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| LURKER | 55 | 6 | 1.35 | 1.10 | 1.00 | 100 | Fast melee |
+| STALKER | 35 | 5 | 2.10 | 0.90 | 0.85 | 120 | Very fast melee ambusher |
+| SMILER | 90 | 9 | 0.95 | 1.30 | 1.05 | 160 | Medium melee |
+| SPITTER | 70 | 8 | 0.90 | 1.00 | 1.05 | 180 | Keeps distance and fires a projectile up to 9 tiles |
+| BRUTE | 180 | 15 | 0.65 | 1.55 | 1.35 | 260 | Slow heavy melee |
+| SENTINEL | 240 | 18 | 0.55 | 1.60 | 1.45 | 340 | Durable elite melee |
+| WARDEN | 900 + 60/level | 26 | 0.80 | 1.85 | 1.90 | 1200 | Campaign boss with a HUD health bar |
 
 Enemies wander the map, wake up when they have line of sight within 14 tiles and chase
 the player. Each type has its own billboard sprite, speed, melee range, attack cooldown
-and score. Spawns are weighted across six types: Lurkers, Stalkers, Smilers, Spitters,
-Brutes and Sentinels.
+and score. Spawns are weighted across the six regular types; the WARDEN is added on top
+of the normal roster instead of replacing a spawn.
 
-| Enemy | HP | Damage | Behavior |
-| --- | --- | --- | --- |
-| LURKER | 55 | 6 | Fast melee |
-| STALKER | 35 | 5 | Very fast melee ambusher |
-| SMILER | 90 | 9 | Medium melee |
-| SPITTER | 70 | 8 | Keeps distance and attacks at range |
-| BRUTE | 180 | 15 | Slow heavy melee |
-| SENTINEL | 240 | 18 | Durable elite melee |
+The SPITTER stops at range and launches a `SPR_PROJECTILE` entity toward the player. The
+projectile travels at 5.5 tiles/second, expires after 3 seconds, dies on a wall and deals
+its damage on contact. That makes ranged encounters about dodging, not just cover.
+
+The WARDEN is a seventh enemy type reserved for boss levels. In CAMPAIGN and KILL ALL it
+spawns when `level % 3 == 0`, at least six tiles away from the player, with extra HP
+scaled by level. Its health bar sits under the objective line, and `SLAY WARDEN` replaces
+the normal HUNT or SCAVENGE objective for that level. Killing it advances the boss
+objective; if a boss could not be placed, the gate opens so a level can never soft-lock.
 
 ### Weapons
 
@@ -489,6 +499,12 @@ short-range pellets and the double barrel fires ten pellets in a wide cone. The 
 is available from the start; other weapons are unlocked by opening loot crates placed
 around the map. The current weapon is shown in the HUD and can be changed with `1`–`8`
 or from the **Loadout** screen.
+
+Each crate rolls a rarity before it is placed: **COMMON** (60%), **RARE** (30%) or
+**EPIC** (10%), with the roll improving by 10 points from level 4 onward. Stepping on a
+crate starts a short 0.35 s opening animation instead of applying the reward instantly.
+The rarity is announced in the message line, adds 50 / 100 bonus ammo to a cache and
+adds 50 / 100 bonus score, so a lucky crate is worth hunting for.
 
 Each weapon owns an independent reserve and draws from its own pickups. Firing uses a
 six-frame recoil animation and switching weapons plays a lower/raise transition. The
@@ -815,7 +831,7 @@ progression rules; movement, combat and rendering are identical in all four.
 | Mode | Behaviour |
 | --- | --- |
 | **EXPLORE** | Free roam. Reaching `E` wins the run; no level chain is required. |
-| **CAMPAIGN** | Stepping on `E` generates the next level, keeps HP / armor / ammo / score / XP / skills and rotates the theme. |
+| **CAMPAIGN** | Stepping on `E` generates the next level, keeps HP / armor / ammo / score / XP / skills, rotates the theme and spawns a WARDEN every third level. |
 | **KILL ALL** | The exit stays sealed (`SEALED - N HOSTILES LEFT`) until every active enemy is dead. |
 | **DEBUG** | Replaces the minimap with a full overlay of room boxes, hidden rooms, enemies, the exit and live statistics. |
 
@@ -854,7 +870,12 @@ flowchart TD
 
 The `on_exit` flag debounces the trigger so a single step on `E` cannot fire the
 transition twice before the player leaves the tile. Campaign/KILL ALL levels can also
-assign an objective (`HUNT` or `SCAVENGE`) that must be completed before the exit opens.
+assign an objective that must be completed before the exit opens. Campaign levels cycle
+through **SLAY WARDEN** when `level % 3 == 0`, **HUNT** when `level % 3 == 1` and
+**SCAVENGE** when `level % 3 == 2`. KILL ALL uses the same objective cycle but still
+requires every hostile to be dead before the exit opens. HUNT counts enemy kills (one per
+kill), SCAVENGE counts pickups and opened crates (two per pickup), and the boss objective
+only accepts a WARDEN kill.
 
 ### Campaign save file
 
@@ -868,6 +889,10 @@ unlocked weapons bitmask, and objective state).
 - `./raycaster --continue` rebuilds the saved level and restores the run at startup.
 - A missing or incompatible file is rejected by its magic and version fields, so a bad
   save falls back to a normal run instead of corrupting the game.
+
+The campaign loadout intermission also draws a compact **run summary** with the current
+level, total kills and score, so the state of the run is visible while spending points or
+choosing the next weapon.
 
 ### Debug overlay
 
@@ -900,8 +925,10 @@ The debug mode is intentionally dense and is meant for map authoring and QA:
 │   │   ├── ability_use.c      dash, shockwave and mend effects
 │   │   ├── ability_unlock.c   active-ability unlock checks and gating
 │   │   ├── weapon_unlock.c    weapon bitmask, unlock and switch animation
-│   │   ├── objective.c        HUNT/SCAVENGE/escape objectives and exit gate
+│   │   ├── objective.c        objective targets, boss gate and progress
+│   │   ├── objective_util.c   objective readiness and HUD text
 │   │   ├── intermission.c     loadout intermission between campaign levels
+│   │   ├── run_summary.c      level / kills / score summary on the loadout page
 │   │   ├── save.c             binary save/load and progress snapshot
 │   │   ├── save_fill.c        t_save field population
 │   │   └── save_map.c         map rebuild and state restore from a save
@@ -942,6 +969,7 @@ The debug mode is intentionally dense and is meant for map authoring and QA:
 │   │   └── legacy maze helpers (recursive backtracker, 42 block)
 │   └── engine/
 │       ├── engine.c           SDL init, destroy, texture cleanup
+│       ├── fx.c               screen-flash and audio integration hooks
 │       ├── theme_palette.c    per-theme tint, accent and ambient colours
 │       ├── ray_init.c         camera plane, side distances
 │       ├── ray_dda.c          grid traversal
@@ -954,13 +982,19 @@ The debug mode is intentionally dense and is meant for map authoring and QA:
 │       ├── render_texture.c   textured blit with alpha
 │       ├── render_weapon.c    weapon bob and muzzle
 │       ├── sprite_*.c         spawn, sort, project, render, AI, combat, pickups
+│       ├── sprite_damage.c    player damage, armor absorption and death
+│       ├── sprite_projectile.c SPITTER projectile spawn, travel and collision
+│       ├── sprite_boss.c      WARDEN spawn, lookup and boss gate helpers
+│       ├── sprite_boss_tex.c  WARDEN and projectile sprite art
 │       ├── sprite_items2.c    ammo pickup textures for the four new calibers
 │       ├── sprite_weapon2.c   rifle, railgun, plasma, flamer and double barrel art
 │       ├── sprite_enemy2.c    stalker, spitter and sentinel art
 │       ├── sprite_crate.c     loot crate art
-│       ├── sprite_loot.c      crate placement, rewards and weapon unlocks
+│       ├── sprite_loot.c      crate placement only
+│       ├── sprite_loot_rarity.c rarity roll, names and open message
+│       ├── sprite_loot_reward.c opening timer, ammo / weapon rewards
 │       ├── pickup_map.c       pickup type to weapon mapping and ammo roll table
-│       ├── enemy_stats.c      six-enemy roster, ranged range and type helpers
+│       ├── enemy_stats.c      seven-enemy roster, ranged range and type helpers
 │       ├── weapon_stats.c     weapon roster and helpers
 │       ├── texture*.c         procedural textures, weathering, BMP loader
 │       ├── floor_pixels2.c    carpet, pool, concrete, checker and metal pixels
@@ -969,29 +1003,33 @@ The debug mode is intentionally dense and is meant for map authoring and QA:
 │       ├── hud.c              stats, bars, messages, crosshair
 │       ├── hud_ability.c      ability names, readiness and cooldown timers
 │       ├── hud_info.c         mode, level, hostiles, theme and weapon line
-│       ├── hud_objective.c    HUNT/SCAVENGE objective progress text
+│       ├── hud_objective.c    objective progress text and WARDEN health bar
 │       ├── debug.c            room / entity overlay and statistics panel
 │       ├── minimap.c          viewport map panel and player marker
 │       ├── minimap_dots.c     enemy / loot / exit marker colours
 │       ├── overlay.c          win/death screen and hurt flash
 │       └── font.c             5x5 bitmap font
+└── tests/
+    └── test_logic.c           automated objective, boss, enemy, rarity and skill tests
 ```
 
 ### Key data structures
 
 | Struct | Responsibility |
 | --- | --- |
-| `t_engine` | SDL objects, framebuffer, textures, player, map, sprites, timers |
+| `t_engine` | SDL objects, framebuffer, textures, player, map, sprites, timers, flash and audio-hook state |
 | `t_player` | Position, direction, camera plane, stats, bob, hurt state |
 | `t_maze` | Grid, dimensions, `texmap`, entry/exit, seed and dungeon options |
 | `t_room` | Room box, centre, theme, shape and hidden flag |
 | `t_dungeon` | Generator state: map pointer, room array, targets, corridor width |
 | `t_ray` | Per-column DDA state, hit side, distance and draw range |
-| `t_sprite` | World position, type, health, cooldown, distance |
+| `t_sprite` | World position, type, health, cooldown, distance, projectile velocity/life, rarity and crate open timer |
 | `t_enemy_stat` | Per-enemy health, damage, speed, reach, scale, cooldown and score |
 | `t_weapon_stat` | Per-weapon damage, pellets, spread, cooldown, range, ammo cost and reserve limits |
 | `t_ability_stat` | Ability name, cooldown, effect value and radius |
 | `t_skill` | Passive node name, prerequisite, cost, effect type and value |
+| `t_rarity` | COMMON / RARE / EPIC crate tier |
+| `t_sfx` | SHOT / HIT / HURT / LOOT / BOSS audio event ids |
 | `t_progress` | Snapshot of stats, ammo, XP, level, points and unlocked skills across campaign levels |
 | `t_save` | Serialised campaign: magic/version, seed, map options, mode, weapon, theme and a `t_progress` |
 | `t_menu` | Pause state, active page, cursor and pending map/weapon settings |
@@ -1028,6 +1066,7 @@ Useful commands:
 ```bash
 make re
 norminette .
+make test
 ```
 
 The codebase is split into small modules precisely so that no file exceeds the
@@ -1043,7 +1082,21 @@ a context struct is introduced instead of adding parameters.
 ```bash
 make re
 norminette .
+make test
 ```
+
+### Automated logic tests
+
+`make test` builds a standalone harness and runs the logic checks that do not need SDL
+or a display:
+
+- the HUNT / SCAVENGE / BOSS objective cycle and its exit gate;
+- the boss gate fallback when no WARDEN sprite exists;
+- the seven-enemy roster, boss type helper and boss toughness;
+- crate rarity range and rarity names;
+- XP thresholds, skill gating and skill purchase.
+
+The harness lives in `tests/test_logic.c` and is excluded from the main binary.
 
 ### Smoke test without a display
 
@@ -1095,8 +1148,14 @@ deterministic for a fixed seed and a fixed option set.
 - `M` toggles the minimap; the orange marker matches the player position.
 - `Space` consumes the current weapon's ammo and can kill an enemy only with line of sight.
 - Kills grant XP and advance HUNT objectives; pickups advance SCAVENGE objectives.
-- Loot crates unlock weapons (or refill ammo) and are shown on the minimap.
+- A SPITTER should launch a visible projectile that can be dodged and disappears on walls.
+- On a boss level the WARDEN appears with a health bar and `SLAY WARDEN` on the HUD;
+  killing it opens the exit.
+- Loot crates open after a short delay, announce COMMON / RARE / EPIC and are shown on
+  the minimap. RARE and EPIC crates should grant extra ammo and score.
+- The loadout intermission should show the level / kills / score run summary.
 - `F12` writes `campaign.sav`; `F11` reloads it; `./raycaster --continue` resumes it.
+- `make test` prints `logic tests: OK`.
 - In **CAMPAIGN**, the exit opens a loadout intermission before the next level autosaves.
 - Walking onto `E` shows `YOU ESCAPED`; enemy death shows `YOU DIED`.
 - `R` restarts after either end state.
@@ -1114,6 +1173,11 @@ Detailed material lives in `docs/`:
 | [`docs/technologies.md`](docs/technologies.md) | SDL2, C, procedural textures, math, tooling and constraints |
 | [`docs/planning.md`](docs/planning.md) | Development phases, milestones and testing strategy |
 | [`docs/architecture.md`](docs/architecture.md) | Module map, data flow, render order and dungeon internals |
+| [`docs/commercial/README.md`](docs/commercial/README.md) | Migration path from 42 prototype to commercial, content-heavy release |
+
+The `docs/commercial/` folder is the planning home for scaling this prototype into a
+commercial game: migration phases, target architecture, content pipeline, asset and audio
+tooling, build/release, QA and a longer roadmap.
 
 ---
 

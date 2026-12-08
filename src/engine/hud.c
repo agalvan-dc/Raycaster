@@ -88,6 +88,7 @@ void	ft_render_hud(t_engine *engine)
 		/ ft_weapon_info(engine->current_weapon)->max_ammo, 0xFFE0C040);
 	ft_hud_abilities(engine);
 	ft_hud_objective(engine);
+	ft_hud_boss(engine);
 	ft_fill_rect(engine, ft_rect(RENDER_WIDTH / 2 - 6,
 			RENDER_HEIGHT / 2 - 1, 12, 2), 0xFFFFFFFF);
 	ft_fill_rect(engine, ft_rect(RENDER_WIDTH / 2 - 1,
